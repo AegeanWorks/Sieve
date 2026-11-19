@@ -357,7 +357,7 @@ the doctest. The suite includes:
 <!-- aegean:brand-assets:start -->
 ## 🎨 Brand Assets
 
-> **Locally generated brand assets.** The banner and logo are deterministic local fallback artwork (no image model or network was used). They are illustrative and may not literally depict every feature or the full project scope.
+> **Locally generated brand assets.** The banner and logo are deterministic fallback artwork; no image model or network was used. Unlike AI-generated brand assets, they are reproducible SVG output, and they are illustrative rather than literal depictions of every feature or the full project scope.
 <!-- aegean:brand-assets:end -->
 
 ## 📜 License

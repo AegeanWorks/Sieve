@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-publish-2026",
+    "task_id": "sieve-media-disclosure-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795114477.3767357,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795114796.620138,
     "owner": "opencode:sieve",
-    "lease_until": 1795121677.3767357,
+    "lease_until": 1795121996.620138,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -15,36 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795114521.751639,
-    "completed_head": "d32cb4324fde9f1d97ce19e8fc68df16a3e891a4",
-    "completed_tree": "f5b5fb818628204145fa0f3c5a5a14a9c1547f15"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 19",
-      "phase_num": 3,
-      "description": "Reforge stage 19: window 57, 3 commit(s), 1 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795108074.737042,
-      "timestamp_str": "2026-11-19 20:07:54",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 19",
-      "phase_num": 3,
-      "description": "Reforge stage 19: stage 19 host review reviewed; run active; coverage 2/2",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795108117.7936258,
-      "timestamp_str": "2026-11-19 20:08:37",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
     {
       "task_id": "reforge:run-1",
       "phase": "reforge stage 20",
@@ -352,6 +325,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-media-disclosure-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Restore the generated-asset disclosure phrase while keeping the locally-generated wording accurate",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795114795.8715804,
+      "timestamp_str": "2026-11-19 21:59:55",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "media audit failed on a disclosure phrase after the wording was corrected for accuracy.",
+        "benefits": "The README is both truthful about local fallback artwork and passes the media audit.",
+        "risks": "contract: the audit checks a literal disclosure phrase; dependency: none; concurrency: none; state: README and codebase map must be committed together.",
+        "mitigation": "phrase restored as a truthful contrast, media audit re-run, full gates before commit."
+      },
+      "plan_digest": "f536c80aad6920431eb2f3df30174ef05169078d3a27a0b4de3a2b1d1c709786",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-media-disclosure-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Media audit clean, 5/5 gates passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795114796.620138,
+      "timestamp_str": "2026-11-19 21:59:56",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }
