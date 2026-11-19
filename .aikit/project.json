@@ -29,5 +29,11 @@
   "ui_kind": "library",
   "ui_evidence": [],
   "ui_checked_at": "2026-11-19",
-  "ui_source": "detected"
+  "ui_source": "detected",
+  "archived": true,
+  "archived_at": "2026-11-19",
+  "archive_reason": "Archived by request on 2026-11-19; the project is retired and not under active development",
+  "archive_repo": "AegeanWorks/Sieve",
+  "archive_description": "[ARCHIVED] Sieve is a zero-dependency, deterministic regular-expression engine and ripgrep-like CLI written in Rust, with inspectable matching, a small pattern language and no network calls.",
+  "archive_origin": "projects/sieve"
 }

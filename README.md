@@ -8,6 +8,8 @@
 
 Sieve is a zero-dependency, deterministic regular-expression engine and ripgrep-like CLI written in Rust, with inspectable matching, a small pattern language and no network calls.
 
+> **Archived**: Archived by request on 2026-11-19; the project is retired and not under active development (archived 2026-11-19). This project is read-only; its GitHub repository is archived.
+
 ## ⚡ 30-Second Cold-Start Quick Reference
 
 - **Runtime Prerequisites**: Rust 1.70+ (`rustup`). On this host the pinned GNU toolchain in `rust-toolchain.toml` is used because no MSVC `link.exe` is installed. No crates, no runtime, no account. If `cargo` is not on PATH, add `%USERPROFILE%\.cargo\bin` to it before running the gate from AIKit.
