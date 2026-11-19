@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-media-disclosure-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795114796.620138,
     "owner": "opencode:sieve",
     "lease_until": 1795121996.620138,
@@ -15,21 +15,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795114828.8369806,
+    "completed_head": "14ebf3cebf9f046ea629c9ef9b168f603b56d43d",
+    "completed_tree": "c4bd0372326c9f96a99f9c1f3397f8dd14276383"
   },
   "checkpoints": [
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 20",
-      "phase_num": 3,
-      "description": "Reforge stage 20: window 60, 3 commit(s), 2 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795108189.7045588,
-      "timestamp_str": "2026-11-19 20:09:49",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
     {
       "task_id": "reforge:run-1",
       "phase": "reforge stage 20",
@@ -367,6 +358,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-media-disclosure-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-media-disclosure-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795114828.9221833,
+      "timestamp_str": "2026-11-19 22:00:28",
+      "agent": "opencode:sieve",
+      "head": "14ebf3cebf9f046ea629c9ef9b168f603b56d43d",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
