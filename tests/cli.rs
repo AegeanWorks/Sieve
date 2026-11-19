@@ -658,6 +658,12 @@ fn null_terminates_output_records() {
 
     let (_, out, _) = run(&["-0", "--stats", "error"], Some("error one\n"));
     assert_eq!(out.matches('\0').count(), 4);
+
+    let (_, out, _) = run(&["-0", "-c", "error"], Some("error one\nerror two\n"));
+    assert_eq!(out, "2\0");
+
+    let (_, out, _) = run(&["-0", "-U", "a\nb"], Some("a\nb\n"));
+    assert_eq!(out, "1:a\nb\0");
 }
 
 #[test]
