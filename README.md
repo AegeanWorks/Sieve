@@ -146,7 +146,8 @@ exactly leftmost-first preference: `a+` prefers the path that loops twice over
 the path that exits early, so it returns `aaa` from `xxaaay`, while `a+?`
 prefers the early exit. A match is returned only once no still-runnable thread
 has a better `(start, path)`; that is what keeps greedy and lazy quantifiers
-correct without backtracking.
+correct without backtracking. Thread-visit stamps are reusable buffers with a
+generation counter, so a long search does not allocate twice per character.
 
 ## 📦 What's Inside
 

@@ -131,41 +131,42 @@ fn epsilon_closure(
     pos: usize,
     thread: Thread,
     list: &mut Vec<Thread>,
-    seen: &mut [bool],
+    seen: &mut [u32],
+    generation: u32,
     matches: &mut Vec<(Vec<u8>, Vec<Option<usize>>)>,
 ) {
-    if thread.pc >= prog.insts.len() || seen[thread.pc] {
+    if thread.pc >= prog.insts.len() || seen[thread.pc] == generation {
         return;
     }
-    seen[thread.pc] = true;
+    seen[thread.pc] = generation;
 
     match &prog.insts[thread.pc] {
         Inst::Jmp(target) => {
             let mut next = thread;
             next.pc = *target;
-            epsilon_closure(prog, input, pos, next, list, seen, matches);
+            epsilon_closure(prog, input, pos, next, list, seen, generation, matches);
         }
         Inst::Split(a, b) => {
             let mut left = thread.clone();
             left.pc = *a;
             left.path.push(0);
-            epsilon_closure(prog, input, pos, left, list, seen, matches);
+            epsilon_closure(prog, input, pos, left, list, seen, generation, matches);
             let mut right = thread;
             right.pc = *b;
             right.path.push(1);
-            epsilon_closure(prog, input, pos, right, list, seen, matches);
+            epsilon_closure(prog, input, pos, right, list, seen, generation, matches);
         }
         Inst::Save(slot) => {
             let mut next = thread;
             next.slots[*slot] = Some(pos);
             next.pc += 1;
-            epsilon_closure(prog, input, pos, next, list, seen, matches);
+            epsilon_closure(prog, input, pos, next, list, seen, generation, matches);
         }
         Inst::Assert(assert) => {
             if assertion_holds(assert, input, pos) {
                 let mut next = thread;
                 next.pc += 1;
-                epsilon_closure(prog, input, pos, next, list, seen, matches);
+                epsilon_closure(prog, input, pos, next, list, seen, generation, matches);
             }
         }
         Inst::Match => matches.push((thread.path, thread.slots)),
@@ -173,12 +174,24 @@ fn epsilon_closure(
     }
 }
 
-fn push_next(list: &mut Vec<Thread>, seen: &mut [bool], thread: Thread) {
-    if seen[thread.pc] {
+fn push_next(list: &mut Vec<Thread>, seen: &mut [u32], generation: u32, thread: Thread) {
+    if seen[thread.pc] == generation {
         return;
     }
-    seen[thread.pc] = true;
+    seen[thread.pc] = generation;
     list.push(thread);
+}
+
+/// Advance a generation counter, clearing the stamp array on wrap-around so
+/// the buffers can be reused for the whole search instead of reallocated per
+/// input position.
+fn next_generation(counter: &mut u32, stamps: &mut [u32]) -> u32 {
+    *counter = counter.wrapping_add(1);
+    if *counter == 0 {
+        stamps.fill(0);
+        *counter = 1;
+    }
+    *counter
 }
 
 fn build_match(slots: &[Option<usize>], input: &Input) -> Match {
@@ -217,6 +230,11 @@ pub fn exec(prog: &Program, input: &Input, start: usize) -> Option<Match> {
     let start = start.min(len);
     let mut current: Vec<Thread> = Vec::new();
     let mut best: Option<Best> = None;
+    let size = prog.insts.len();
+    let mut seen = vec![0u32; size];
+    let mut step_seen = vec![0u32; size];
+    let mut closure_gen = 0u32;
+    let mut step_gen = 0u32;
 
     for pos in start..=len {
         let mut slots = vec![None; prog.groups * 2];
@@ -227,7 +245,7 @@ pub fn exec(prog: &Program, input: &Input, start: usize) -> Option<Match> {
             slots,
         });
 
-        let mut seen = vec![false; prog.insts.len()];
+        let generation = next_generation(&mut closure_gen, &mut seen);
         let mut closed: Vec<Thread> = Vec::new();
         let mut matches: Vec<(Vec<u8>, Vec<Option<usize>>)> = Vec::new();
         for thread in current.drain(..) {
@@ -238,6 +256,7 @@ pub fn exec(prog: &Program, input: &Input, start: usize) -> Option<Match> {
                 thread,
                 &mut closed,
                 &mut seen,
+                generation,
                 &mut matches,
             );
         }
@@ -265,7 +284,7 @@ pub fn exec(prog: &Program, input: &Input, start: usize) -> Option<Match> {
         }
 
         let ch = input.chars[pos];
-        let mut next_seen = vec![false; prog.insts.len()];
+        let step = next_generation(&mut step_gen, &mut step_seen);
         let mut next: Vec<Thread> = Vec::new();
         for thread in closed {
             let pc = thread.pc;
@@ -281,7 +300,7 @@ pub fn exec(prog: &Program, input: &Input, start: usize) -> Option<Match> {
             if advance {
                 let mut advanced = thread;
                 advanced.pc += 1;
-                push_next(&mut next, &mut next_seen, advanced);
+                push_next(&mut next, &mut step_seen, step, advanced);
             }
         }
         current = next;
