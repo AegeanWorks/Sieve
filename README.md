@@ -86,6 +86,7 @@ entries and binary files.
 | `-l, --files-with-matches` | list sources with at least one match |
 | `-q, --quiet` | no output; exit 0 on a match |
 | `--stats` | print aggregate counts instead of matches |
+| `--max-count N` | report at most N results per source |
 | `-F, --fixed-strings` | treat the pattern as a literal string |
 | `-x, --line-regexp` | match the whole line |
 | `-A/-B/-C N` | lines of context after / before / around a match |
@@ -131,6 +132,12 @@ matches: 3
 lines` counts distinct lines containing a match (with `-U`, distinct lines of
 the whole source); a piped stdin counts as one source. `--stats` cannot be
 combined with other output modes.
+
+`--max-count N` limits reported results **per source**: matching lines in
+normal text and count modes, matches in `-o`, `-U` and `--json` modes, and
+printed lines in `-v` mode. The budget resets for each file (stdin counts as
+one source). `N` must be at least 1; `--max-count` cannot be combined with
+`--stats`.
 
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
@@ -178,6 +185,7 @@ sieve -U 'error:.*\n\s+at ' crash.log                 # match across two lines
 sieve -e 'error' -e 'panic' -e 'FATAL' app.log        # three patterns, OR-ed
 sieve -o '(\w+)@\w+\.\w+' contacts.txt                # extract one match per line
 sieve --stats -e 'TODO' -e 'FIXME' src/                # aggregate report
+sieve -o --max-count 3 '\b[A-Z]{2,}\b' app.log         # first three matches only
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

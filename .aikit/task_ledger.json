@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-stats-2026",
+    "task_id": "sieve-max-count-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795088138.3340838,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795088543.618547,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
     "continuations": [],
@@ -14,47 +14,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795088165.0190063,
-    "completed_head": "fc3c6a3019047256b23343e27af13b28935812f6",
-    "completed_tree": "abecb8be6d067ee9825a9893ce23040e67eda21b"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-final-verify-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Final verification on the committed tree: 5/5 gates pass, 31 tests green, clippy/fmt clean, 783 differential cases agree, release benchmark beats baseline; tree delivery-ready",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795068836.1274924,
-      "timestamp_str": "2026-11-19 09:13:56",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-final-verify-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-final-verify-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795068837.1149452,
-      "timestamp_str": "2026-11-19 09:13:57",
-      "agent": "opencode:sieve",
-      "head": "cf4f0ee60ecd40f7c6280b368eb32ae920f003be",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "sieve-json-output-2026",
       "phase": "phase 2",
@@ -433,6 +395,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-max-count-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add --max-count N limiting reported results per source across text, JSON, -o, -U, -c and -v; per-source budget, 3 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795088513.0350826,
+      "timestamp_str": "2026-11-19 14:41:53",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "Large result sets needed a bounded preview without post-processing, and output modes disagreed on what a 'result' is.",
+        "benefits": "One option gives consistent per-source limits in every output mode, with a clear definition and reset per file.",
+        "risks": "contract: definition of a result differs by mode and must be stable; dependency: none; concurrency: none; state: limit must reset per source and not change exit status.",
+        "mitigation": "golden output assertions for each mode plus multi-source budget reset; rejected zero and --stats combinations; full gates before commit."
+      },
+      "plan_digest": "3372e0aac68c263dc7991aba1514363f84e890eeab5fac28f8cdb34184aa8dde",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-max-count-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] --max-count complete; 55 tests green, clippy/fmt clean, per-mode limits and per-source reset verified, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795088543.618547,
+      "timestamp_str": "2026-11-19 14:42:23",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

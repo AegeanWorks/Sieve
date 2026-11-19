@@ -34,6 +34,7 @@ OPTIONS:
     -l, --files-with-matches   print only the names of matching sources
     -q, --quiet                no output; exit 0 on a match, 1 otherwise
         --stats                print aggregate counts instead of matches
+        --max-count N          report at most N results per source
     -F, --fixed-strings        treat PATTERN as a literal string
     -x, --line-regexp          match the whole line
     -A N, --after-context N    show N lines after each match
@@ -70,6 +71,7 @@ struct Options {
     invert: bool,
     only_matching: bool,
     stats: bool,
+    max_count: Option<usize>,
     count: bool,
     files_only: bool,
     quiet: bool,
@@ -144,6 +146,10 @@ fn parse_args() -> Options {
             "-l" | "--files-with-matches" => opts.files_only = true,
             "-q" | "--quiet" => opts.quiet = true,
             "--stats" => opts.stats = true,
+            "--max-count" => {
+                let value = take_value(&args, &mut i, arg);
+                opts.max_count = Some(parse_number(&value, arg));
+            }
             "-F" | "--fixed-strings" => opts.fixed = true,
             "-x" | "--line-regexp" => opts.line_regexp = true,
             "--color" => opts.color = true,
@@ -543,14 +549,19 @@ fn print_whole_json(source: &Source, matches: &[Match]) {
     }
 }
 
-fn print_normal(source: &Source, matches: &[Option<Match>], opts: &Options, show_path: bool) {
+fn print_normal(
+    source: &Source,
+    matches: &[Option<Match>],
+    selected: &[bool],
+    opts: &Options,
+    show_path: bool,
+) {
     let is_context = opts.before > 0 || opts.after > 0;
     let mut previous_end = 0usize;
     let mut first_block = true;
 
     for (idx, hit) in matches.iter().enumerate() {
-        let is_hit = hit.is_some() != opts.invert;
-        if !is_hit {
+        if !selected[idx] {
             continue;
         }
         let start = idx.saturating_sub(opts.before);
@@ -577,8 +588,7 @@ fn print_normal(source: &Source, matches: &[Option<Match>], opts: &Options, show
             previous_end = end;
         } else {
             let p = prefix(source, opts, show_path, idx + 1, false);
-            let shown = if opts.invert { None } else { hit.as_ref() };
-            println!("{p}{}", render_line(&source.lines[idx], shown, opts));
+            println!("{p}{}", render_line(&source.lines[idx], hit.as_ref(), opts));
         }
     }
 }
@@ -603,14 +613,14 @@ fn json_escape(text: &str) -> String {
 
 /// Emit one JSON object per matching line. Every object has the same keys so
 /// downstream tools can parse a stream without special cases.
-fn print_json(source: &Source, matches: &[Option<Match>], invert: bool) {
+fn print_json(source: &Source, matches: &[Option<Match>], selected: &[bool]) {
     let path = if source.stdin {
         "null".to_string()
     } else {
         format!("\"{}\"", json_escape(&source.name))
     };
     for (idx, hit) in matches.iter().enumerate() {
-        if hit.is_some() == invert {
+        if !selected[idx] {
             continue;
         }
         let line = idx + 1;
@@ -675,6 +685,22 @@ fn main() {
             "those modes have their own output formats and would make the JSON stream ambiguous",
             "run --json alone with a pattern and optional paths",
         );
+    }
+    if let Some(limit) = opts.max_count {
+        if limit == 0 {
+            fail(
+                "--max-count must be at least 1",
+                "a zero limit would silently hide every match",
+                "pass a positive number, e.g. --max-count 5",
+            );
+        }
+        if opts.stats {
+            fail(
+                "--max-count cannot be combined with --stats",
+                "a limited report and an aggregate total would disagree",
+                "use either --stats or --max-count",
+            );
+        }
     }
     if opts.only_matching
         && (opts.invert
@@ -769,9 +795,12 @@ fn main() {
         }
 
         if opts.whole_file {
-            let matches = collect_matches(&regexes, &source.text);
+            let mut matches = collect_matches(&regexes, &source.text);
             if !matches.is_empty() {
                 any_match = true;
+            }
+            if let Some(limit) = opts.max_count {
+                matches.truncate(limit);
             }
             if opts.only_matching {
                 print_only_whole(source, &matches, &opts, show_path);
@@ -784,11 +813,17 @@ fn main() {
         }
 
         if opts.only_matching {
-            let per_line: Vec<Vec<Match>> = source
-                .lines
-                .iter()
-                .map(|line| collect_matches(&regexes, line))
-                .collect();
+            let mut per_line = Vec::with_capacity(source.lines.len());
+            let mut remaining = opts.max_count;
+            for line in &source.lines {
+                let mut found = collect_matches(&regexes, line);
+                if let Some(limit) = &mut remaining {
+                    let take = (*limit).min(found.len());
+                    found.truncate(take);
+                    *limit -= take;
+                }
+                per_line.push(found);
+            }
             if per_line.iter().any(|matches| !matches.is_empty()) {
                 any_match = true;
             }
@@ -801,10 +836,24 @@ fn main() {
             .iter()
             .map(|line| find_best_from(&regexes, line, 0))
             .collect();
-        let matched_lines = hits
+        let mut remaining = opts.max_count;
+        let selected: Vec<bool> = hits
             .iter()
-            .filter(|hit| hit.is_some() != opts.invert)
-            .count();
+            .map(|hit| {
+                if hit.is_some() == opts.invert {
+                    return false;
+                }
+                match &mut remaining {
+                    Some(limit) if *limit == 0 => false,
+                    Some(limit) => {
+                        *limit -= 1;
+                        true
+                    }
+                    None => true,
+                }
+            })
+            .collect();
+        let matched_lines = selected.iter().filter(|&&chosen| chosen).count();
         if matched_lines > 0 {
             any_match = true;
         }
@@ -827,9 +876,9 @@ fn main() {
             continue;
         }
         if opts.json {
-            print_json(source, &hits, opts.invert);
+            print_json(source, &hits, &selected);
         } else {
-            print_normal(source, &hits, &opts, show_path);
+            print_normal(source, &hits, &selected, &opts, show_path);
         }
     }
 

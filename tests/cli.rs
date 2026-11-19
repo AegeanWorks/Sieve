@@ -403,6 +403,52 @@ fn stats_rejects_other_output_modes() {
 }
 
 #[test]
+fn max_count_limits_results_per_source() {
+    let (code, out, _) = run(&["--max-count", "1", r"\d+"], Some("a12b3\n123\n"));
+    assert_eq!(code, 0);
+    assert_eq!(out, "1:a12b3\n");
+
+    let (_, out, _) = run(
+        &["--json", "--max-count", "1", r"\d+"],
+        Some("a12b3\n123\n"),
+    );
+    assert_eq!(out.lines().count(), 1);
+
+    let (_, out, _) = run(&["-o", "--max-count", "2", r"\d+"], Some("a12b3\n"));
+    assert_eq!(out, "1:12\n1:3\n");
+
+    // The budget resets for each source.
+    let dir = TempDir::new("max");
+    let first = dir.write("a.txt", "x\nx\n");
+    let second = dir.write("b.txt", "x\n");
+    let (_, out, _) = run(&["-o", "--max-count", "1", "x", &first, &second], None);
+    assert_eq!(out.lines().count(), 2);
+}
+
+#[test]
+fn max_count_applies_to_whole_file_count_and_invert() {
+    let (_, out, _) = run(&["-U", "--max-count", "1", "x"], Some("x\nx\n"));
+    assert_eq!(out, "1:x\n");
+
+    let (_, out, _) = run(&["-c", "--max-count", "1", "x"], Some("x\nx\n"));
+    assert_eq!(out, "1\n");
+
+    let (_, out, _) = run(&["-v", "--max-count", "1", "x"], Some("x\na\nb\n"));
+    assert_eq!(out, "2:a\n");
+}
+
+#[test]
+fn max_count_rejects_zero_and_stats() {
+    let (code, _, err) = run(&["--max-count", "0", "x"], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("Why:"));
+
+    let (code, _, err) = run(&["--stats", "--max-count", "1", "x"], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("Why:"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);
