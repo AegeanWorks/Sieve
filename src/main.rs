@@ -51,7 +51,7 @@ OPTIONS:
 
 PATTERN SYNTAX:
     .  [abc]  [a-z]  [^x]  \\d \\D \\w \\W \\s \\S
-    ^  $  \\b \\B  (...)  (?:...)  a|b
+    ^  $  \\A \\z  \\b \\B  (...)  (?:...)  a|b
     *  +  ?  {m}  {m,}  {m,n}   (append ? for lazy)
     (?i) (?m) (?s) and scoped (?i:...) / (?-i)
     Backreferences and look-around are intentionally unsupported.

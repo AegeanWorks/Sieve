@@ -3,6 +3,7 @@
 //! Each case here once produced a wrong span. Keep them: they pin the
 //! leftmost-first behaviour of the Pike VM's branch-path priority.
 
+use sieve::ast::Flags;
 use sieve::Regex;
 
 type SpanCase<'a> = (&'a str, &'a str, &'a [(usize, usize)]);
@@ -69,6 +70,36 @@ fn word_boundaries_use_ascii_word_characters() {
     // non-boundary, so `\B` matches.
     assert_eq!(found(r"\w+\W\B", "a éa"), Some("a ".into()));
     assert_eq!(found(r"\bé\b", "x é y"), None);
+}
+
+#[test]
+fn absolute_anchors_ignore_multiline() {
+    let multiline = Flags {
+        multi_line: true,
+        ..Flags::default()
+    };
+    let text = "abc\ndef\n";
+
+    let start = Regex::with_flags(r"\Aabc", multiline).unwrap();
+    assert_eq!(start.find(text).map(|m| m.as_str(text)), Some("abc"));
+
+    // `^abc` would match at a line start, but \A only at the buffer start.
+    let start = Regex::with_flags(r"\Adef", multiline).unwrap();
+    assert!(start.find(text).is_none());
+
+    let end = Regex::with_flags(r"def\z", multiline).unwrap();
+    assert!(end.find(text).is_none()); // trailing newline is not the absolute end
+    assert_eq!(
+        end.find("abc\ndef").map(|m| m.as_str("abc\ndef")),
+        Some("def")
+    );
+
+    let end_line = Regex::with_flags(r"(?m)^def$", Flags::default()).unwrap();
+    assert_eq!(end_line.find(text).map(|m| m.as_str(text)), Some("def"));
+
+    let both = Regex::with_flags(r"\Aabc\z", multiline).unwrap();
+    assert!(both.find(text).is_none());
+    assert!(both.find("abc").is_some());
 }
 
 #[test]

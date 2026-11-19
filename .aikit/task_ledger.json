@@ -1,12 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-files-without-2026",
+    "task_id": "sieve-absolute-anchors-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795088788.544942,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795089063.7248182,
     "owner": "opencode:sieve",
+    "lease_until": 1795096263.7248182,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -14,52 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795088811.3624978,
-    "completed_head": "0881c3c8682b3c91a51a9ce0a1aa5cecc67ee7aa",
-    "completed_tree": "30adcc41d186428fd1eb3f2fde8860ee8ea6840d"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-whole-file-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] -U whole-file search complete; 40 tests green, clippy/fmt clean, cross-line text and JSON golden outputs verified, 5/5 gates passed",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "tests/regressions.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795086732.6303725,
-      "timestamp_str": "2026-11-19 14:12:12",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-whole-file-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-whole-file-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795086762.5741515,
-      "timestamp_str": "2026-11-19 14:12:42",
-      "agent": "opencode:sieve",
-      "head": "a5c92f3ba71689bdb21ec3fb90aeec0bd4bb887c",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "sieve-repeatable-e-2026",
       "phase": "phase 2",
@@ -437,6 +395,54 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-absolute-anchors-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add absolute anchors \\A and \\z that ignore multiline mode; parser rejects them inside classes, library and CLI golden tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795089034.830677,
+      "timestamp_str": "2026-11-19 14:50:34",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "^ and $ become line anchors under -m, leaving no way to require the true buffer start or end in whole-file searches.",
+        "benefits": "Precise absolute positioning in -U mode with no new flags; matches compile to the existing zero-width Assert instruction.",
+        "risks": "contract: \\A/\\z must stay absolute under every flag combination; dependency: none; concurrency: none; state: trailing newline must not satisfy \\z.",
+        "mitigation": "library tests across multiline flags and whole-buffer text, CLI tests distinguishing \\A from ^ under -U -m, rejected class usage, full gates."
+      },
+      "plan_digest": "b78abcaa981c03d2ce8efc344cef662db5801b1d113ae32152d317f518ac8434",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-absolute-anchors-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] \\A and \\z complete; 60 tests green, clippy/fmt clean, absolute vs line anchors verified in library and -U -m CLI modes, 5/5 gates passed",
+      "files_affected": [
+        "src/parser.rs",
+        "src/main.rs",
+        "tests/regressions.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795089063.7248182,
+      "timestamp_str": "2026-11-19 14:51:03",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

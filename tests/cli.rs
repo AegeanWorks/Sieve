@@ -492,6 +492,26 @@ fn files_without_match_rejects_other_modes() {
 }
 
 #[test]
+fn absolute_anchors_work_in_whole_file_mode() {
+    let (code, out, _) = run(&["-U", "-m", r"\Ahead"], Some("head\ntail\n"));
+    assert_eq!(code, 0);
+    assert_eq!(out, "1:head\n");
+
+    // \A cannot match at a later line start the way ^ does.
+    let (code, out, _) = run(&["-U", "-m", r"\Atail"], Some("head\ntail"));
+    assert_eq!(code, 1);
+    assert!(out.is_empty());
+
+    let (code, out, _) = run(&["-U", "-m", "^tail$"], Some("head\ntail\n"));
+    assert_eq!(code, 0);
+    assert_eq!(out, "2:tail\n");
+
+    let (_, out, _) = run(&["--debug", r"\Aabc\z"], None);
+    assert!(out.contains("assert Start"));
+    assert!(out.contains("assert End"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

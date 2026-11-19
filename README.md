@@ -51,6 +51,7 @@ to trust:
 | `[abc]`, `[a-z]`, `[^x]` | bracket class, ranges, negation |
 | `\d \D \w \W \s \S` | ASCII digit / word / whitespace shorthands and negations |
 | `^`, `$` | start / end of input (with `-m`, start / end of line) |
+| `\A`, `\z` | absolute start / end of input, never affected by `-m` |
 | `\b`, `\B` | word boundary, non-boundary |
 | `(...)`, `(?:...)` | capturing group, non-capturing group |
 | `a\|b` | alternation (leftmost branch wins) |
@@ -164,6 +165,11 @@ cannot be combined with `-c`, `-l`, `-q`, `--color` or context flags.
 
 ### Searching across lines
 
+`\A` and `\z` are absolute anchors: they match only at the very start and very
+end of the searched buffer, even when `-m`/`(?m)` is active. This matters with
+`-U`, where `^`/`$` can match at any line boundary but `\A`/`\z` cannot. A
+trailing newline therefore prevents `\z` from matching.
+
 By default Sieve searches one line at a time. `-U` (`--multiline-search`)
 searches each source as a single buffer, so `\n`, `-s` and patterns spanning
 lines work:
@@ -188,6 +194,7 @@ sieve -C 2 'panic' output.txt                 # two lines of context
 git status --short | sieve -F '?? '           # fixed-string search on a pipe
 sieve --json '(\w+)@(\w+\.\w+)' contacts.txt | jq -r '.groups[0]'
 sieve -U 'error:.*\n\s+at ' crash.log                 # match across two lines
+sieve -U -m '\ABEGIN' config.txt                      # buffer start, not line start
 sieve -e 'error' -e 'panic' -e 'FATAL' app.log        # three patterns, OR-ed
 sieve -o '(\w+)@\w+\.\w+' contacts.txt                # extract one match per line
 sieve --stats -e 'TODO' -e 'FIXME' src/                # aggregate report

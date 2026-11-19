@@ -432,6 +432,19 @@ impl Parser {
             _ => return match c {
                 'b' if !in_class => Ok(Escape::Assert(Ast::WordBoundary(true))),
                 'B' if !in_class => Ok(Escape::Assert(Ast::WordBoundary(false))),
+                'A' | 'z' => {
+                    if in_class {
+                        Err(self.error(
+                            "absolute anchors are not allowed inside a character class".into(),
+                        ))
+                    } else if c == 'A' {
+                        // Absolute start: unlike `^`, never affected by (?m).
+                        Ok(Escape::Assert(Ast::Start { multi_line: false }))
+                    } else {
+                        // Absolute end: unlike `$`, never affected by (?m).
+                        Ok(Escape::Assert(Ast::End { multi_line: false }))
+                    }
+                }
                 'n' => Ok(Escape::Char('\n')),
                 'r' => Ok(Escape::Char('\r')),
                 't' => Ok(Escape::Char('\t')),
