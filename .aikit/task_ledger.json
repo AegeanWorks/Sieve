@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-stats-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795088138.3340838,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
@@ -14,33 +14,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795088165.0190063,
+    "completed_head": "fc3c6a3019047256b23343e27af13b28935812f6",
+    "completed_tree": "abecb8be6d067ee9825a9893ce23040e67eda21b"
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-final-verify-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Final verification task: cover the epsilon-closure refactor commit, re-run all gates on the committed tree",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795068816.360765,
-      "timestamp_str": "2026-11-19 09:13:36",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "A non-bookkeeping refactor commit landed after the previous task was completed, so the strict delivery check sees a stale ledger.",
-        "benefits": "A clean, delivery-ready project with the ledger describing the final committed tree.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: ledger ordering only.",
-        "mitigation": "checkpoint checklists after the gates pass on the committed tree, then complete and commit only the ledger."
-      },
-      "plan_digest": "ea01901a5079cd4d815978d72d382950d6a620a14bb9742c20680a237fa85097",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-final-verify-2026",
       "phase": "phase 4",
@@ -437,6 +416,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-stats-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-stats-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795088165.082636,
+      "timestamp_str": "2026-11-19 14:36:05",
+      "agent": "opencode:sieve",
+      "head": "fc3c6a3019047256b23343e27af13b28935812f6",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
