@@ -252,6 +252,64 @@ fn repeated_e_reports_the_offending_pattern() {
 }
 
 #[test]
+fn pattern_file_patterns_are_ored() {
+    let dir = TempDir::new("patfile");
+    let patterns = dir.write("patterns.txt", "cat\r\n\r\ndog\n");
+
+    let (code, out, _) = run(&["--json", "-f", &patterns], Some("a dog and a cat\n"));
+    assert_eq!(code, 0);
+    assert!(out.contains(r#""match":"dog""#));
+
+    // -e patterns come first: on a tie the -e pattern wins.
+    let (_, out, _) = run(
+        &["--json", "-e", "cat", "-f", &patterns],
+        Some("cat\ndog\n"),
+    );
+    let lines: Vec<&str> = out.lines().collect();
+    assert_eq!(lines.len(), 2);
+    assert!(lines[0].contains(r#""match":"cat""#));
+    assert!(lines[1].contains(r#""match":"dog""#));
+
+    // Several pattern files extend the same OR set.
+    let more = dir.write("more.txt", "bird\n");
+    let (_, out, _) = run(&["--json", "-f", &patterns, "-f", &more], Some("a bird\n"));
+    assert!(out.contains(r#""match":"bird""#));
+}
+
+#[test]
+fn pattern_file_keeps_positional_paths_and_flags() {
+    let dir = TempDir::new("patfile-path");
+    let patterns = dir.write("patterns.txt", "dog\n");
+    let source = dir.write("source.txt", "a dog here\n");
+
+    let (_, out, _) = run(&["--json", "-f", &patterns, &source], None);
+    assert!(out.contains(&format!("\"path\":\"{}\"", json_escape_path(&source))));
+
+    let literal = dir.write("literal.txt", "a.b\n");
+    let (_, out, _) = run(&["--json", "-F", "-f", &literal], Some("a.b\n"));
+    assert!(out.contains(r#""match":"a.b""#));
+
+    let (_, out, _) = run(&["--debug", "-f", &patterns], None);
+    assert!(out.contains("pattern: dog"));
+}
+
+#[test]
+fn pattern_file_errors_are_explicit() {
+    let dir = TempDir::new("patfile-err");
+    let empty = dir.write("empty.txt", "\n\n");
+    let (code, _, err) = run(&["-f", &empty], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("no pattern was given"));
+
+    let missing = dir.0.join("missing.txt").to_string_lossy().into_owned();
+    let (code, _, err) = run(&["-f", &missing], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("cannot read pattern file"));
+    assert!(err.contains("Why:"));
+    assert!(err.contains("Fix:"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

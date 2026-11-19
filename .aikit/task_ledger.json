@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-repeatable-e-2026",
+    "task_id": "sieve-pattern-file-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795087103.6697595,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795087444.3610544,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
     "continuations": [],
@@ -14,54 +14,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795087130.5153828,
-    "completed_head": "869a35470efa741d6a5645d7794903697adee209",
-    "completed_tree": "d07abc3c026cd09d21fcd2304e98357150bf2455"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-regex-engine-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[5/5] Phase 4: all 5 gates passed (hygiene, guidelines, secrets, compat, cargo test: 15 unit + 7 integration + 1 doctest). 23 tests green; delivery left uncommitted pending user authorization",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795066709.212255,
-      "timestamp_str": "2026-11-19 08:38:29",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-regex-engine-v1",
-      "phase": "phase 3",
-      "phase_num": 3,
-      "description": "[5/5] Review: differential fuzzing found 22 wrong-span cases; replaced per-position priority with lexicographic Split-branch paths in matcher.rs, fixed ASCII word boundaries, added tests/regressions.rs (8 tests), ADR-002, README and doc updates; 783 fuzz cases now agree with Python re, clippy and fmt clean, 31 tests green",
-      "files_affected": [
-        "src/matcher.rs",
-        "src/main.rs",
-        "src/parser.rs",
-        "tests/regressions.rs",
-        "README.md",
-        ".aikit/decisions.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795067572.794291,
-      "timestamp_str": "2026-11-19 08:52:52",
-      "agent": "opencode:sieve",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-regex-engine-v1",
       "phase": "phase 4",
@@ -418,6 +373,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-pattern-file-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add -f/--pattern-file (repeatable, one pattern per line, OR-ed with -e); skip blank lines, handle CRLF, positional paths still work, 3 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795087415.8926806,
+      "timestamp_str": "2026-11-19 14:23:35",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "Large pattern sets were awkward with repeated -e and could not be kept in version-controlled files.",
+        "benefits": "Patterns can live in files, combine with -e, and share all CLI flags; deterministic ordering preserves tie-breaking.",
+        "risks": "contract: ordering of -e vs file patterns and blank-line handling; dependency: none; concurrency: none; state: an empty file must not silently become a match-all pattern.",
+        "mitigation": "golden assertions for CRLF, blank lines, multiple files, -e/file precedence, positional paths, -F, empty and missing file errors; full gates before commit."
+      },
+      "plan_digest": "1575d5f1f1f5c030b4c19c78544a98631edf546c780c58c6e9c4242193220139",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-pattern-file-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] -f/--pattern-file complete; 46 tests green, clippy/fmt clean, CRLF/blank-line/multi-file/-e precedence and error paths verified, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795087444.3610544,
+      "timestamp_str": "2026-11-19 14:24:04",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

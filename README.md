@@ -88,6 +88,7 @@ entries and binary files.
 | `-x, --line-regexp` | match the whole line |
 | `-A/-B/-C N` | lines of context after / before / around a match |
 | `-e PATTERN` | supply a pattern; repeatable, patterns are OR-ed |
+| `-f FILE, --pattern-file FILE` | read one pattern per line from `FILE`; repeatable |
 | `--color` | highlight the match with ANSI colour |
 | `--json` | one JSON object per matching line (see below) |
 | `--debug` | print the compiled NFA and exit |
@@ -97,6 +98,17 @@ Across patterns the match with the earliest start wins; when two patterns start
 at the same position the first `-e` wins, mirroring alternation. All patterns
 share the CLI flags (`-F`, `-x`, `-i`, `-m`, `-s`) and `--debug` prints each
 compiled program.
+
+Patterns can also come from files with `-f` (one pattern per line). Blank lines
+are skipped, a trailing `\r` is removed so CRLF files work, and patterns from
+files are OR-ed with `-e` patterns in this order: all `-e` patterns first, then
+each file in option order. All CLI flags apply to file patterns too. An empty
+pattern file alone is an error; a missing file exits `2` with `Why:`/`Fix:`.
+
+```bash
+sieve -f patterns.txt -i logs/*.log
+sieve -e 'fatal' -f patterns/extra.txt -f patterns/legacy.txt app.log
+```
 
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.

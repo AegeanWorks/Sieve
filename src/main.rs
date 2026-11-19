@@ -37,6 +37,7 @@ OPTIONS:
     -B N, --before-context N   show N lines before each match
     -C N, --context N          show N lines on both sides
     -e PATTERN                 use PATTERN (repeatable; patterns are OR-ed)
+    -f FILE, --pattern-file FILE   read one pattern per line from FILE (repeatable)
         --color                highlight matches with ANSI colour
         --json                 one JSON object per matching line
         --debug                print the compiled NFA and exit
@@ -76,6 +77,7 @@ struct Options {
     before: usize,
     after: usize,
     patterns: Vec<String>,
+    pattern_files: Vec<String>,
     paths: Vec<String>,
 }
 
@@ -166,6 +168,10 @@ fn parse_args() -> Options {
                 let value = take_value(&args, &mut i, arg);
                 opts.patterns.push(value);
             }
+            "-f" | "--pattern-file" => {
+                let value = take_value(&args, &mut i, arg);
+                opts.pattern_files.push(value);
+            }
             other if other.starts_with('-') => fail(
                 &format!("unknown option '{other}'"),
                 "the option is not part of Sieve's interface",
@@ -179,11 +185,30 @@ fn parse_args() -> Options {
 }
 
 fn push_operand(opts: &mut Options, value: &str) {
-    if opts.patterns.is_empty() {
+    if opts.patterns.is_empty() && opts.pattern_files.is_empty() {
         opts.patterns.push(value.to_string());
     } else {
         opts.paths.push(value.to_string());
     }
+}
+
+/// Read patterns from a file, one per line. Blank lines are skipped and a
+/// trailing `\r` is removed so CRLF files work on every platform.
+fn read_pattern_file(path: &str) -> Vec<String> {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(err) => fail(
+            &format!("cannot read pattern file '{path}': {err}"),
+            "the pattern file could not be opened",
+            "check the path and file permissions, then try again",
+        ),
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    text.lines()
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .filter(|line| !line.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 fn escape_literal(text: &str) -> String {
@@ -566,11 +591,15 @@ fn main() {
             "run --json alone with a pattern and optional paths",
         );
     }
-    if opts.patterns.is_empty() {
+    let mut raw_patterns = opts.patterns.clone();
+    for path in &opts.pattern_files {
+        raw_patterns.extend(read_pattern_file(path));
+    }
+    if raw_patterns.is_empty() {
         fail(
             "no pattern was given",
             "Sieve needs an expression to search for",
-            "run 'sieve PATTERN [PATH...]' or 'sieve --help'",
+            "run 'sieve PATTERN [PATH...]', use -e/-f, or run 'sieve --help'",
         );
     }
 
@@ -579,8 +608,8 @@ fn main() {
         multi_line: opts.multi_line,
         dot_all: opts.dot_all,
     };
-    let mut regexes = Vec::with_capacity(opts.patterns.len());
-    for raw_pattern in &opts.patterns {
+    let mut regexes = Vec::with_capacity(raw_patterns.len());
+    for raw_pattern in &raw_patterns {
         let pattern = if opts.fixed {
             escape_literal(raw_pattern)
         } else if opts.line_regexp {
