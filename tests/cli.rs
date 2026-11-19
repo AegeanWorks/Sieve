@@ -111,6 +111,71 @@ fn directory_walk_is_sorted_and_skips_hidden() {
 }
 
 #[test]
+fn json_output_has_stable_keys() {
+    let (code, out, _) = run(&["--json", "alpha"], Some("alpha\nno\nalpha beta\n"));
+    assert_eq!(code, 0);
+    let lines: Vec<&str> = out.lines().collect();
+    assert_eq!(lines.len(), 2);
+    assert_eq!(
+        lines[0],
+        r#"{"path":null,"line":1,"text":"alpha","match":"alpha","start":0,"end":5,"groups":["alpha"]}"#
+    );
+    assert_eq!(
+        lines[1],
+        r#"{"path":null,"line":3,"text":"alpha beta","match":"alpha","start":0,"end":5,"groups":["alpha"]}"#
+    );
+}
+
+#[test]
+fn json_captures_and_escaping() {
+    let (_, out, _) = run(
+        &["--json", r"(\w+)@(\w+\.\w+)"],
+        Some("mail ada@example.com\n"),
+    );
+    assert_eq!(
+        out.trim_end(),
+        r#"{"path":null,"line":1,"text":"mail ada@example.com","match":"ada@example.com","start":5,"end":20,"groups":["ada@example.com","ada","example.com"]}"#
+    );
+
+    let (_, out, _) = run(&["--json", "-F", r#"a"b\c"#], Some("a\"b\\c\n"));
+    assert!(out.contains(r#""text":"a\"b\\c""#));
+    assert!(out.contains(r#""match":"a\"b\\c""#));
+}
+
+#[test]
+fn json_reports_file_path_and_inverted_lines() {
+    let dir = TempDir::new("json");
+    let file = dir.write("a.txt", "hit\nmiss\n");
+    let (_, out, _) = run(&["--json", "hit", &file], None);
+    assert!(out.contains(&format!("\"path\":\"{}\"", json_escape_path(&file))));
+
+    let (_, out, _) = run(&["--json", "-v", "hit"], Some("hit\nmiss\n"));
+    assert_eq!(
+        out.trim_end(),
+        r#"{"path":null,"line":2,"text":"miss","match":null,"start":null,"end":null,"groups":null}"#
+    );
+}
+
+fn json_escape_path(path: &str) -> String {
+    path.replace('\\', "\\\\")
+}
+
+#[test]
+fn json_rejects_other_output_modes() {
+    let (code, _, err) = run(&["--json", "-c", "x"], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("Why:"));
+    assert!(err.contains("Fix:"));
+}
+
+#[test]
+fn fixed_strings_escape_backslashes() {
+    let (code, out, _) = run(&["--json", "-F", "\\"], Some("a\\b\n"));
+    assert_eq!(code, 0);
+    assert!(out.contains(r#""match":"\\""#));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

@@ -37,6 +37,7 @@ OPTIONS:
     -C N, --context N          show N lines on both sides
     -e PATTERN                 use PATTERN as the expression
         --color                highlight matches with ANSI colour
+        --json                 one JSON object per matching line
         --debug                print the compiled NFA and exit
     -h, --help                 print this help
     -V, --version              print the version
@@ -68,6 +69,7 @@ struct Options {
     fixed: bool,
     line_regexp: bool,
     color: bool,
+    json: bool,
     debug: bool,
     before: usize,
     after: usize,
@@ -133,6 +135,7 @@ fn parse_args() -> Options {
             "-F" | "--fixed-strings" => opts.fixed = true,
             "-x" | "--line-regexp" => opts.line_regexp = true,
             "--color" => opts.color = true,
+            "--json" => opts.json = true,
             "--debug" => opts.debug = true,
             "-h" | "--help" => {
                 print!("{HELP}");
@@ -183,7 +186,7 @@ fn push_operand(opts: &mut Options, value: &str) {
 fn escape_literal(text: &str) -> String {
     let mut out = String::with_capacity(text.len() * 2);
     for ch in text.chars() {
-        if r"\.+*?()|[]{}^$-".contains(ch) {
+        if r"\.+*?()|[]{}^$-\".contains(ch) {
             out.push('\\');
         }
         out.push(ch);
@@ -194,6 +197,7 @@ fn escape_literal(text: &str) -> String {
 struct Source {
     name: String,
     lines: Vec<String>,
+    stdin: bool,
 }
 
 fn split_lines(text: &str) -> Vec<String> {
@@ -216,6 +220,7 @@ fn read_source(path: &Path) -> Option<Source> {
     Some(Source {
         name: path.to_string_lossy().into_owned(),
         lines: split_lines(&text),
+        stdin: false,
     })
 }
 
@@ -263,6 +268,7 @@ fn collect_sources(paths: &[String]) -> Vec<Source> {
         return vec![Source {
             name: "(standard input)".to_string(),
             lines: split_lines(&text),
+            stdin: true,
         }];
     }
 
@@ -365,8 +371,83 @@ fn print_normal(source: &Source, matches: &[Option<Match>], opts: &Options, show
     }
 }
 
+/// Escape a string for use as a JSON string literal. UTF-8 passes through;
+/// only quotes, backslashes and control characters need encoding.
+fn json_escape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    for ch in text.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// Emit one JSON object per matching line. Every object has the same keys so
+/// downstream tools can parse a stream without special cases.
+fn print_json(source: &Source, matches: &[Option<Match>], invert: bool) {
+    let path = if source.stdin {
+        "null".to_string()
+    } else {
+        format!("\"{}\"", json_escape(&source.name))
+    };
+    for (idx, hit) in matches.iter().enumerate() {
+        if hit.is_some() == invert {
+            continue;
+        }
+        let line = idx + 1;
+        let text = json_escape(&source.lines[idx]);
+        match hit {
+            Some(m) => {
+                let matched = json_escape(&source.lines[idx][m.start..m.end]);
+                let groups: Vec<String> = m
+                    .groups
+                    .iter()
+                    .map(|group| match group {
+                        Some((start, end)) => {
+                            format!("\"{}\"", json_escape(&source.lines[idx][*start..*end]))
+                        }
+                        None => "null".to_string(),
+                    })
+                    .collect();
+                println!(
+                    "{{\"path\":{path},\"line\":{line},\"text\":\"{text}\",\
+                     \"match\":\"{matched}\",\"start\":{},\"end\":{},\"groups\":[{}]}}",
+                    m.start,
+                    m.end,
+                    groups.join(",")
+                );
+            }
+            None => println!(
+                "{{\"path\":{path},\"line\":{line},\"text\":\"{text}\",\
+                 \"match\":null,\"start\":null,\"end\":null,\"groups\":null}}"
+            ),
+        }
+    }
+}
+
 fn main() {
     let opts = parse_args();
+    if opts.json
+        && (opts.count
+            || opts.files_only
+            || opts.quiet
+            || opts.color
+            || opts.before > 0
+            || opts.after > 0)
+    {
+        fail(
+            "--json cannot be combined with count, files-with-matches, quiet, color or context",
+            "those modes have their own output formats and would make the JSON stream ambiguous",
+            "run --json alone with a pattern and optional paths",
+        );
+    }
     let raw_pattern = match &opts.pattern {
         Some(pattern) => pattern.clone(),
         None => fail(
@@ -435,7 +516,11 @@ fn main() {
             }
             continue;
         }
-        print_normal(source, &hits, &opts, show_path);
+        if opts.json {
+            print_json(source, &hits, opts.invert);
+        } else {
+            print_normal(source, &hits, &opts, show_path);
+        }
     }
 
     std::process::exit(if any_match { 0 } else { 1 });

@@ -88,10 +88,25 @@ entries and binary files.
 | `-A/-B/-C N` | lines of context after / before / around a match |
 | `-e PATTERN` | supply the pattern as an option |
 | `--color` | highlight the match with ANSI colour |
+| `--json` | one JSON object per matching line (see below) |
 | `--debug` | print the compiled NFA and exit |
 
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
+
+### Machine-readable output
+
+`--json` emits one object per matching line with a stable set of keys, so the
+stream can be piped into `jq` or any other local tool without special cases:
+
+```json
+{"path":null,"line":1,"text":"mail ada@example.com","match":"ada@example.com","start":5,"end":20,"groups":["ada@example.com","ada","example.com"]}
+```
+
+`path` is `null` for stdin. `start`/`end` are byte offsets into `text` and
+`groups` contains one entry per capturing group (group 0 first; `null` when a
+group did not participate). With `-v`, the match fields are `null`. `--json`
+cannot be combined with `-c`, `-l`, `-q`, `--color` or context flags.
 
 ### Examples
 
@@ -101,6 +116,7 @@ sieve -i -l 'TODO' src/                       # files containing TODO
 sieve -c '^\s*fn ' src/*.rs                   # per-file counts
 sieve -C 2 'panic' output.txt                 # two lines of context
 git status --short | sieve -F '?? '           # fixed-string search on a pipe
+sieve --json '(\w+)@(\w+\.\w+)' contacts.txt | jq -r '.groups[0]'
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-final-verify-2026",
+    "task_id": "sieve-json-output-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795068836.1274924,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795085941.2451365,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
     "continuations": [],
@@ -14,10 +14,7 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795068836.8787613,
-    "completed_head": "cf4f0ee60ecd40f7c6280b368eb32ae920f003be",
-    "completed_tree": "94f053cf66e7d908ed18cdcb38ba0894418219eb"
+    ]
   },
   "checkpoints": [
     {
@@ -318,6 +315,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-json-output-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add --json machine-readable output mode and fix -F backslash escaping; 5 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795085917.841186,
+      "timestamp_str": "2026-11-19 13:58:37",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "The CLI had no machine-readable output, so results could not be composed with other local tools; review also showed -F treated a literal backslash as a regex escape.",
+        "benefits": "Stable one-object-per-line JSON stream with byte spans and capture groups; fixed-string mode now literal for every metacharacter.",
+        "risks": "contract: JSON key set must stay stable; dependency: no crates, so escaping is hand-written; concurrency: none; state: stdin path must be null.",
+        "mitigation": "golden-string assertions on exact JSON output including escapes and null fields, plus compatibility rejection tests; full gates before commit."
+      },
+      "plan_digest": "2f221ae96e5ed9b23ce5068b0073560ed5e2b5f9ece547e4196582a65884c851",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-json-output-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] --json mode and -F backslash fix complete; 36 tests green, clippy/fmt clean, 5/5 gates passed; exact JSON golden strings and escaping verified",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795085941.2451365,
+      "timestamp_str": "2026-11-19 13:59:01",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }
