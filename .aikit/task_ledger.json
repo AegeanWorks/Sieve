@@ -86,30 +86,6 @@
     },
     {
       "task_id": "reforge:run-1",
-      "phase": "reforge stage 13",
-      "phase_num": 3,
-      "description": "Reforge stage 13: stage 13 host review reviewed; run active; coverage 11/11",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795107527.3535576,
-      "timestamp_str": "2026-11-19 19:58:47",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 14",
-      "phase_num": 3,
-      "description": "Reforge stage 14: window 42, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795107574.3783567,
-      "timestamp_str": "2026-11-19 19:59:34",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
       "phase": "reforge stage 14",
       "phase_num": 3,
       "description": "Reforge stage 14: stage 14 host review reviewed; run active; coverage 9/9",
@@ -285,6 +261,30 @@
       "status": "in_progress",
       "timestamp": 1795108329.4241886,
       "timestamp_str": "2026-11-19 20:12:09",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 22",
+      "phase_num": 3,
+      "description": "Reforge stage 22: window 66, 3 commit(s), 30 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795108428.6524744,
+      "timestamp_str": "2026-11-19 20:13:48",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 22",
+      "phase_num": 3,
+      "description": "Reforge stage 22: stage 22 host review reviewed; run completed; coverage 37/37",
+      "files_affected": [],
+      "status": "completed",
+      "timestamp": 1795110129.9800112,
+      "timestamp_str": "2026-11-19 20:42:09",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
     }
