@@ -94,7 +94,7 @@ entries and binary files.
 | `-A/-B/-C N` | lines of context after / before / around a match |
 | `-e PATTERN` | supply a pattern; repeatable, patterns are OR-ed |
 | `-f FILE, --pattern-file FILE` | read one pattern per line from `FILE`; repeatable |
-| `--color` | highlight the match with ANSI colour |
+| `--color`, `--color=MODE` | ANSI colour; MODE is `always`/`never`/`auto` (bare flag = `always`) |
 | `--json` | one JSON object per matching line (see below) |
 | `--debug` | print the compiled NFA and exit |
 
@@ -145,6 +145,12 @@ one source). `N` must be at least 1; `--max-count` cannot be combined with
 reported as `(standard input)`). Exit status is `0` when at least one source was
 listed and `1` when every source matched. It works with `-U` and cannot be
 combined with other output modes or limits.
+
+Colour is off by default. `--color always` (or the bare `--color`) always emits
+ANSI codes, `--color never` never does, and `--color auto` emits them only when
+stdout is a terminal. The explicit `--color=MODE` form is unambiguous when a
+search pattern follows. Colour modes conflict with `--json`, `--stats` and
+other non-text output modes.
 
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
@@ -200,6 +206,7 @@ sieve -o '(\w+)@\w+\.\w+' contacts.txt                # extract one match per li
 sieve --stats -e 'TODO' -e 'FIXME' src/                # aggregate report
 sieve -o --max-count 3 '\b[A-Z]{2,}\b' app.log         # first three matches only
 sieve -L 'error' logs/*.log                           # clean log files only
+sieve --color=always 'error' app.log | less -R         # keep colour through a pipe
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

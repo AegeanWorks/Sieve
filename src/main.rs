@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 use std::fs;
-use std::io::Read;
+use std::io::{IsTerminal, Read};
 use std::path::{Path, PathBuf};
 
 use sieve::ast::Flags;
@@ -43,7 +43,7 @@ OPTIONS:
     -C N, --context N          show N lines on both sides
     -e PATTERN                 use PATTERN (repeatable; patterns are OR-ed)
     -f FILE, --pattern-file FILE   read one pattern per line from FILE (repeatable)
-        --color                highlight matches with ANSI colour
+        --color, --color=MODE  ANSI colour: MODE is always|never|auto (bare = always)
         --json                 one JSON object per matching line
         --debug                print the compiled NFA and exit
     -h, --help                 print this help
@@ -63,6 +63,28 @@ EXAMPLES:
     cat file.txt | sieve 'needle'
 ";
 
+/// Colour policy. `Auto` emits ANSI only when stdout is a terminal.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum ColorMode {
+    #[default]
+    Never,
+    Always,
+    Auto,
+}
+
+fn parse_color(value: &str) -> ColorMode {
+    match value {
+        "always" => ColorMode::Always,
+        "never" => ColorMode::Never,
+        "auto" => ColorMode::Auto,
+        other => fail(
+            &format!("unknown colour mode '{other}'"),
+            "only always, never and auto are supported",
+            "pass --color always, --color never or --color auto",
+        ),
+    }
+}
+
 #[derive(Default)]
 struct Options {
     ignore_case: bool,
@@ -79,7 +101,7 @@ struct Options {
     quiet: bool,
     fixed: bool,
     line_regexp: bool,
-    color: bool,
+    color: ColorMode,
     json: bool,
     whole_file: bool,
     debug: bool,
@@ -155,7 +177,21 @@ fn parse_args() -> Options {
             }
             "-F" | "--fixed-strings" => opts.fixed = true,
             "-x" | "--line-regexp" => opts.line_regexp = true,
-            "--color" => opts.color = true,
+            // Consume only a known mode word; otherwise this is the bare flag
+            // and the next operand is the pattern.
+            "--color" => match args.get(i + 1).filter(|value| {
+                !value.starts_with('-') && matches!(value.as_str(), "always" | "never" | "auto")
+            }) {
+                Some(value) => {
+                    opts.color = parse_color(value);
+                    i += 1;
+                }
+                None => opts.color = ColorMode::Always,
+            },
+            other if other.starts_with("--color=") => {
+                let value = other.strip_prefix("--color=").unwrap_or("");
+                opts.color = parse_color(value);
+            }
             "--json" => opts.json = true,
             "--debug" => opts.debug = true,
             "-h" | "--help" => {
@@ -399,8 +435,8 @@ fn prefix(
     out
 }
 
-fn render_line(line: &str, matched: Option<&Match>, opts: &Options) -> String {
-    if !opts.color {
+fn render_line(line: &str, matched: Option<&Match>, color: bool) -> String {
+    if !color {
         return line.to_string();
     }
     match matched {
@@ -558,6 +594,7 @@ fn print_normal(
     selected: &[bool],
     opts: &Options,
     show_path: bool,
+    color: bool,
 ) {
     let is_context = opts.before > 0 || opts.after > 0;
     let mut previous_end = 0usize;
@@ -586,12 +623,18 @@ fn print_normal(
                     p.push(sep);
                 }
                 let matched = if line_idx == idx { hit.as_ref() } else { None };
-                println!("{p}{}", render_line(&source.lines[line_idx], matched, opts));
+                println!(
+                    "{p}{}",
+                    render_line(&source.lines[line_idx], matched, color)
+                );
             }
             previous_end = end;
         } else {
             let p = prefix(source, opts, show_path, idx + 1, false);
-            println!("{p}{}", render_line(&source.lines[idx], hit.as_ref(), opts));
+            println!(
+                "{p}{}",
+                render_line(&source.lines[idx], hit.as_ref(), color)
+            );
         }
     }
 }
@@ -662,7 +705,7 @@ fn main() {
     if opts.whole_file
         && (opts.invert
             || opts.line_regexp
-            || opts.color
+            || opts.color != ColorMode::Never
             || opts.count
             || opts.files_only
             || opts.quiet
@@ -679,7 +722,7 @@ fn main() {
         && (opts.count
             || opts.files_only
             || opts.quiet
-            || opts.color
+            || opts.color != ColorMode::Never
             || opts.before > 0
             || opts.after > 0)
     {
@@ -694,7 +737,7 @@ fn main() {
             || opts.invert
             || opts.count
             || opts.quiet
-            || opts.color
+            || opts.color != ColorMode::Never
             || opts.json
             || opts.only_matching
             || opts.stats
@@ -729,7 +772,7 @@ fn main() {
             || opts.count
             || opts.files_only
             || opts.quiet
-            || opts.color
+            || opts.color != ColorMode::Never
             || opts.json
             || opts.before > 0
             || opts.after > 0)
@@ -745,7 +788,7 @@ fn main() {
             || opts.count
             || opts.files_only
             || opts.quiet
-            || opts.color
+            || opts.color != ColorMode::Never
             || opts.json
             || opts.only_matching
             || opts.before > 0
@@ -802,6 +845,11 @@ fn main() {
     }
     let regexes: Vec<Regex> = regexes.into_iter().map(|(_, regex)| regex).collect();
 
+    let use_color = match opts.color {
+        ColorMode::Always => true,
+        ColorMode::Never => false,
+        ColorMode::Auto => std::io::stdout().is_terminal(),
+    };
     let sources = collect_sources(&opts.paths);
     let show_path = sources.len() > 1;
     let mut any_match = false;
@@ -915,7 +963,7 @@ fn main() {
         if opts.json {
             print_json(source, &hits, &selected);
         } else {
-            print_normal(source, &hits, &selected, &opts, show_path);
+            print_normal(source, &hits, &selected, &opts, show_path, use_color);
         }
     }
 

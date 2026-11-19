@@ -512,6 +512,36 @@ fn absolute_anchors_work_in_whole_file_mode() {
 }
 
 #[test]
+fn color_modes_control_ansi_output() {
+    let (code, out, _) = run(&["--color", "always", "alpha"], Some("alpha beta\n"));
+    assert_eq!(code, 0);
+    assert!(out.contains("\x1b[1;31malpha\x1b[0m"));
+
+    let (_, out, _) = run(&["--color", "never", "alpha"], Some("alpha beta\n"));
+    assert!(!out.contains('\x1b'));
+
+    // A bare --color keeps the original always-on behaviour.
+    let (_, out, _) = run(&["--color", "alpha"], Some("alpha beta\n"));
+    assert!(out.contains("\x1b["));
+
+    let (_, out, _) = run(&["--color=always", "alpha"], Some("alpha beta\n"));
+    assert!(out.contains("\x1b["));
+
+    // Tests capture stdout, so auto behaves like never here.
+    let (_, out, _) = run(&["--color", "auto", "alpha"], Some("alpha beta\n"));
+    assert!(!out.contains('\x1b'));
+}
+
+#[test]
+fn invalid_color_mode_is_reported() {
+    let (code, _, err) = run(&["--color=bogus", "x"], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("unknown colour mode"));
+    assert!(err.contains("Why:"));
+    assert!(err.contains("Fix:"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

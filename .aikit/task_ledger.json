@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-absolute-anchors-2026",
+    "task_id": "sieve-color-modes-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795089063.7248182,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795089561.0562468,
     "owner": "opencode:sieve",
-    "lease_until": 1795096263.7248182,
+    "lease_until": 1795096761.0562468,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -15,51 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795089089.3589675,
-    "completed_head": "965914a64d845c584e56c918f2d5575bf5406d79",
-    "completed_tree": "a9c7b95585f8ed398152b5949e1e98ef1075d438"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-repeatable-e-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Repeatable -e complete; 43 tests green, clippy/fmt clean, earliest-match and first-pattern tie-break verified in JSON and whole-file modes, 5/5 gates passed",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795087103.6697595,
-      "timestamp_str": "2026-11-19 14:18:23",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-repeatable-e-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-repeatable-e-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795087131.875912,
-      "timestamp_str": "2026-11-19 14:18:51",
-      "agent": "opencode:sieve",
-      "head": "869a35470efa741d6a5645d7794903697adee209",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "sieve-pattern-file-2026",
       "phase": "phase 2",
@@ -439,6 +397,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-color-modes-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Turn --color into a mode option (always/never/auto, bare flag stays always), TTY-aware auto via std IsTerminal, explicit --color=MODE form, 2 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795089526.014825,
+      "timestamp_str": "2026-11-19 14:58:46",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "A bare colour flag could not be disabled or made terminal-aware, which broke piping and scripted use.",
+        "benefits": "Deterministic plain output by default, explicit ANSI when wanted, and automatic TTY detection without dependencies.",
+        "risks": "contract: bare --color must keep working and an optional value must not swallow the pattern; dependency: std IsTerminal only; concurrency: none; state: auto depends on the terminal, so tests must pipe stdout.",
+        "mitigation": "only consume known mode words, test all four spellings plus invalid mode and piped-auto, full gates before commit."
+      },
+      "plan_digest": "fd4896129a007ab11c9f83585f807e7281df42c32750a4314fc2d6d3327fdfb9",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-color-modes-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Colour modes complete; 62 tests green, clippy/fmt clean, all four spellings and invalid mode verified, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795089561.0562468,
+      "timestamp_str": "2026-11-19 14:59:21",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }
