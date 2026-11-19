@@ -90,6 +90,7 @@ entries and binary files.
 | `--stats` | print aggregate counts instead of matches |
 | `--max-count N` | report at most N results per source |
 | `-F, --fixed-strings` | treat the pattern as a literal string |
+| `-w, --word-regexp` | match only whole words (adds `\b` on both sides) |
 | `-x, --line-regexp` | match the whole line |
 | `-A/-B/-C N` | lines of context after / before / around a match |
 | `-e PATTERN` | supply a pattern; repeatable, patterns are OR-ed |
@@ -152,6 +153,10 @@ stdout is a terminal. The explicit `--color=MODE` form is unambiguous when a
 search pattern follows. Colour modes conflict with `--json`, `--stats` and
 other non-text output modes.
 
+`-w` wraps every pattern (including each `-e`/`-f` pattern) with `\b`, so
+`cat` no longer matches inside `scatter`. It combines with `-F`, `-U` and all
+output modes, but not with `-x` (whole-line matching).
+
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
 
@@ -207,6 +212,7 @@ sieve --stats -e 'TODO' -e 'FIXME' src/                # aggregate report
 sieve -o --max-count 3 '\b[A-Z]{2,}\b' app.log         # first three matches only
 sieve -L 'error' logs/*.log                           # clean log files only
 sieve --color=always 'error' app.log | less -R         # keep colour through a pipe
+sieve -w 'TODO' src/                                   # whole-word TODO only
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

@@ -37,6 +37,7 @@ OPTIONS:
         --stats                print aggregate counts instead of matches
         --max-count N          report at most N results per source
     -F, --fixed-strings        treat PATTERN as a literal string
+    -w, --word-regexp          match only whole words (adds \\b on both sides)
     -x, --line-regexp          match the whole line
     -A N, --after-context N    show N lines after each match
     -B N, --before-context N   show N lines before each match
@@ -100,6 +101,7 @@ struct Options {
     files_without_match: bool,
     quiet: bool,
     fixed: bool,
+    word_regexp: bool,
     line_regexp: bool,
     color: ColorMode,
     json: bool,
@@ -176,6 +178,7 @@ fn parse_args() -> Options {
                 opts.max_count = Some(parse_number(&value, arg));
             }
             "-F" | "--fixed-strings" => opts.fixed = true,
+            "-w" | "--word-regexp" => opts.word_regexp = true,
             "-x" | "--line-regexp" => opts.line_regexp = true,
             // Consume only a known mode word; otherwise this is the bare flag
             // and the next operand is the pattern.
@@ -732,6 +735,13 @@ fn main() {
             "run --json alone with a pattern and optional paths",
         );
     }
+    if opts.word_regexp && opts.line_regexp {
+        fail(
+            "--word-regexp cannot be combined with --line-regexp",
+            "word boundaries and whole-line anchors impose incompatible shapes on the pattern",
+            "use -w to match whole words or -x to match whole lines",
+        );
+    }
     if opts.files_without_match
         && (opts.files_only
             || opts.invert
@@ -819,13 +829,17 @@ fn main() {
     };
     let mut regexes = Vec::with_capacity(raw_patterns.len());
     for raw_pattern in &raw_patterns {
-        let pattern = if opts.fixed {
+        let mut pattern = if opts.fixed {
             escape_literal(raw_pattern)
-        } else if opts.line_regexp {
-            format!("^(?:{raw_pattern})$")
         } else {
             raw_pattern.clone()
         };
+        if opts.line_regexp {
+            pattern = format!("^(?:{pattern})$");
+        }
+        if opts.word_regexp {
+            pattern = format!(r"\b(?:{pattern})\b");
+        }
         match Regex::with_flags(&pattern, flags) {
             Ok(regex) => regexes.push((pattern, regex)),
             Err(err) => fail(

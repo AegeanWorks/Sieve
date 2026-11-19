@@ -542,6 +542,53 @@ fn invalid_color_mode_is_reported() {
 }
 
 #[test]
+fn word_regexp_matches_whole_words_only() {
+    let (code, out, _) = run(
+        &["-o", "--no-line-number", "-w", "cat"],
+        Some("cat scatter cat\n"),
+    );
+    assert_eq!(code, 0);
+    assert_eq!(out, "cat\ncat\n");
+
+    // Without -w the substring inside "scatter" also matches.
+    let (_, out, _) = run(
+        &["-o", "--no-line-number", "cat"],
+        Some("cat scatter cat\n"),
+    );
+    assert_eq!(out, "cat\ncat\ncat\n");
+
+    let (_, out, _) = run(
+        &["-o", "--no-line-number", "-w", "-F", "a.b"],
+        Some("a.b axb a.b\n"),
+    );
+    assert_eq!(out, "a.b\na.b\n");
+
+    let (_, out, _) = run(
+        &["-o", "--no-line-number", "-w", "-e", "cat", "-e", "dog"],
+        Some("cat dog scatter\n"),
+    );
+    assert_eq!(out, "cat\ndog\n");
+
+    let (_, out, _) = run(
+        &["-o", "--no-line-number", "-w", "-U", "cat"],
+        Some("cat\nscatter\n"),
+    );
+    assert_eq!(out, "cat\n");
+}
+
+#[test]
+fn word_regexp_rejects_line_regexp() {
+    let (code, _, err) = run(&["-w", "-x", "cat"], Some("cat\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("--word-regexp cannot be combined with --line-regexp"));
+    assert!(err.contains("Why:"));
+    assert!(err.contains("Fix:"));
+
+    let (_, out, _) = run(&["--debug", "-w", "cat"], None);
+    assert!(out.contains("assert WordBoundary"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

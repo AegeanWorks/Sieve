@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-example-2026",
+    "task_id": "sieve-word-regexp-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795089849.7299488,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795090171.5042496,
     "owner": "opencode:sieve",
-    "lease_until": 1795097049.7299488,
+    "lease_until": 1795097371.5042496,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -15,51 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795089889.8255548,
-    "completed_head": "726851c208b06e3fba6f1bcef841adb0472f3b22",
-    "completed_tree": "82e9b8dbde632e93974b28fa0e82c99ee8ab0310"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-only-matching-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] -o complete; 49 tests green, clippy/fmt clean, every-match output and prefixes verified in line/whole-file/multi-pattern modes, 5/5 gates passed",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795087807.179705,
-      "timestamp_str": "2026-11-19 14:30:07",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-only-matching-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-only-matching-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795087838.308581,
-      "timestamp_str": "2026-11-19 14:30:38",
-      "agent": "opencode:sieve",
-      "head": "10282272cff4b4fa14b1b608089c6d2e9f19413f",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "sieve-stats-2026",
       "phase": "phase 2",
@@ -439,6 +397,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-word-regexp-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add -w/--word-regexp wrapping every pattern with word boundaries; works with -e/-f/-F/-U and all output modes, rejects -x, 2 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795090142.8428688,
+      "timestamp_str": "2026-11-19 15:09:02",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "Whole-word searching required writing \\\\b(?:...)\\\\b by hand, which was easy to get wrong and awkward with multiple patterns.",
+        "benefits": "One flag applies consistent ASCII word-boundary semantics to every pattern without changing capture groups.",
+        "risks": "contract: wrapping must apply per pattern and preserve captures; dependency: none; concurrency: none; state: -x combination is ambiguous and rejected.",
+        "mitigation": "golden output comparisons with and without -w, literal and multi-pattern cases, whole-file case, debug listing, and conflict test; full gates."
+      },
+      "plan_digest": "5cab3cd0e34940faaeae463a172721e94de8acbe2b73e98923fb7618942b4f17",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-word-regexp-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] -w complete; 65 tests green, clippy/fmt clean, whole-word semantics verified across -o/-F/-e/-U and debug, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795090171.5042496,
+      "timestamp_str": "2026-11-19 15:09:31",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }
