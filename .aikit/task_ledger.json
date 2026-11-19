@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-vm-perf-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795068541.177698,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
@@ -14,7 +14,10 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795068564.156634,
+    "completed_head": "f60fa6506d0ad84acb843f8b05b9abc103d270f7",
+    "completed_tree": "365cba2a438ed00ef341da6a60c6319ad5f5b503"
   },
   "checkpoints": [
     {
@@ -229,6 +232,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-vm-perf-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-vm-perf-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795068564.3766942,
+      "timestamp_str": "2026-11-19 09:09:24",
+      "agent": "opencode:sieve",
+      "head": "f60fa6506d0ad84acb843f8b05b9abc103d270f7",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
