@@ -6,10 +6,15 @@ Sieve is a zero-dependency, deterministic regular-expression engine and ripgrep-
 
 ## ⚡ 30-Second Cold-Start Quick Reference
 
-- **Runtime Prerequisites**: <FILL: each runtime this project needs and its minimum version>
+- **Runtime Prerequisites**: Rust 1.70+ (`rustup`). On this host the pinned GNU toolchain in `rust-toolchain.toml` is used because no MSVC `link.exe` is installed. No crates, no runtime, no account. If `cargo` is not on PATH, add `%USERPROFILE%\.cargo\bin` to it before running the gate from AIKit.
 - **Canonical Regression Shield Gate**:
   ```bash
   cargo test
+  ```
+- **Try it**:
+  ```bash
+  cargo build --release
+  echo "error: disk full" | ./target/release/sieve 'error|warn'
   ```
 
 ### 🛠️ AIKit Commands (run from the AIKit folder)
@@ -20,21 +25,171 @@ Sieve is a zero-dependency, deterministic regular-expression engine and ripgrep-
 | Repair memory and map, then check | `python aikit.py fix sieve` |
 | Resume an interrupted task | `python aikit.py resume sieve` |
 
+## Why another regex engine?
+
+AegeanWorks has no regex or text-search project. Sieve fills that gap with a
+local-first tool that is small enough to read end to end and predictable enough
+to trust:
+
+- **No dependencies.** The parser, compiler and VM are all hand-written with
+  the Rust standard library. `Cargo.lock` contains only this crate.
+- **No catastrophic backtracking.** Patterns compile to a Thompson NFA and run
+  on a Pike VM. Work is bounded by `input length × program size`, so a pattern
+  like `(a+)+$` cannot hang on a long run of `a`s.
+- **Deterministic output.** Directory walks are sorted, colours are opt-in, and
+  the same input always produces byte-identical output. `sieve --debug` prints
+  the compiled program so a match can be audited instruction by instruction.
+- **Inspectable state.** Capture slots, priorities and flags are explicit in
+  the code and in the debug listing.
+
+## Pattern language
+
+| Syntax | Meaning |
+|---|---|
+| `a` | literal character |
+| `.` | any character except `\n` (with `-s` / `(?s)`, including `\n`) |
+| `[abc]`, `[a-z]`, `[^x]` | bracket class, ranges, negation |
+| `\d \D \w \W \s \S` | ASCII digit / word / whitespace shorthands and negations |
+| `^`, `$` | start / end of input (with `-m`, start / end of line) |
+| `\b`, `\B` | word boundary, non-boundary |
+| `(...)`, `(?:...)` | capturing group, non-capturing group |
+| `a\|b` | alternation (leftmost branch wins) |
+| `* + ? {m} {m,} {m,n}` | quantifiers; append `?` for lazy (`*?`, `+?`, `{1,3}?`) |
+| `\n \r \t \f \v \0` | control escapes; `\x` escapes any literal metacharacter |
+| `(?i)`, `(?m)`, `(?s)` | inline flags; `(?i:...)` scopes, `(?-i)` disables |
+
+**Not supported on purpose:** backreferences and look-around. They need state
+outside the NFA and would break the linear-time guarantee; Sieve reports a
+clear parse error instead of silently mis-compiling them.
+
+## CLI
+
+```
+sieve [OPTIONS] PATTERN [PATH...]
+sieve [OPTIONS] -e PATTERN [PATH...]
+```
+
+With no `PATH`, Sieve reads standard input. A `PATH` may be a file or a
+directory; directories are walked recursively in sorted order, skipping hidden
+entries and binary files.
+
+| Option | Effect |
+|---|---|
+| `-i, --ignore-case` | case-insensitive matching |
+| `-m, --multiline` | `^` / `$` also match at line boundaries |
+| `-s, --dotall` | `.` also matches newline |
+| `-n, --line-number` | show line numbers (default); `--no-line-number` hides them |
+| `-v, --invert-match` | show non-matching lines |
+| `-c, --count` | count matching lines per source |
+| `-l, --files-with-matches` | list sources with at least one match |
+| `-q, --quiet` | no output; exit 0 on a match |
+| `-F, --fixed-strings` | treat the pattern as a literal string |
+| `-x, --line-regexp` | match the whole line |
+| `-A/-B/-C N` | lines of context after / before / around a match |
+| `-e PATTERN` | supply the pattern as an option |
+| `--color` | highlight the match with ANSI colour |
+| `--debug` | print the compiled NFA and exit |
+
+**Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
+Errors include a `Why:` and a `Fix:` line.
+
+### Examples
+
+```bash
+sieve -n 'error|warn' logs/app.log            # search one file
+sieve -i -l 'TODO' src/                       # files containing TODO
+sieve -c '^\s*fn ' src/*.rs                   # per-file counts
+sieve -C 2 'panic' output.txt                 # two lines of context
+git status --short | sieve -F '?? '           # fixed-string search on a pipe
+echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
+```
+
+## Library
+
+```rust
+use sieve::Regex;
+
+let re = Regex::new(r"(\w+)@(\w+\.\w+)").unwrap();
+let text = "mail me at ada@example.com";
+let m = re.find(text).unwrap();
+assert_eq!(m.as_str(text), "ada@example.com");
+assert_eq!(m.group(1, text), Some("ada"));
+assert_eq!(re.group_count(), 3); // group 0 is the whole match
+```
+
+Public surface: `Regex::{new, with_flags, find, find_from, find_iter,
+captures, is_match, debug_program, group_count}`, `Match`, `FindIter`, and the
+`ast`, `parser`, `compile`, `program`, `matcher` modules for inspection.
+
+## Architecture
+
+```
+pattern text
+   │
+   ▼
+parser.rs    recursive descent → ast.rs (Ast, CharClass, Flags)
+   │
+   ▼
+compile.rs   Thompson construction → program.rs (Inst, Assert, Program)
+   │
+   ▼
+matcher.rs   Pike VM with capture slots → Match (byte offsets)
+   │
+   ├── lib.rs    reusable library API
+   └── main.rs   ripgrep-like CLI
+```
+
+The VM de-duplicates threads by program counter and attaches to each thread the
+sequence of `Split` branches it took (`0` = preferred, `1` = alternative).
+Comparing these paths lexicographically, after the starting position, is
+exactly leftmost-first preference: `a+` prefers the path that loops twice over
+the path that exits early, so it returns `aaa` from `xxaaay`, while `a+?`
+prefers the early exit. A match is returned only once no still-runnable thread
+has a better `(start, path)`; that is what keeps greedy and lazy quantifiers
+correct without backtracking.
+
 ## 📦 What's Inside
 
 ```text
 sieve/
 ├── .gitattributes            <- LF line endings on every platform
-├── .gitignore                <- transient AIKit state excluded
+├── .gitignore                <- transient AIKit state and target/ excluded
+├── Cargo.toml                <- zero dependencies, lib + bin
+├── README.md                 <- this file
+├── rust-toolchain.toml       <- pinned GNU toolchain for this host
+├── src/
+│   ├── lib.rs                <- public API and docs
+│   ├── main.rs               <- CLI
+│   ├── ast.rs                <- AST, character classes, flags
+│   ├── parser.rs             <- recursive-descent parser
+│   ├── compile.rs            <- Thompson construction
+│   ├── program.rs            <- NFA instructions
+│   └── matcher.rs            <- Pike VM
+├── tests/
+│   ├── cli.rs                <- end-to-end binary tests
+│   └── regressions.rs        <- leftmost-first cases found by differential review
+├── inventory.py              <- AI-compat inventory
+├── demo.py                   <- AI-compat scripted drive
 ├── LICENSE                   <- Aegean License 1.1 (AL-1.1): free personal use
-├── COMMERCIAL.md             <- Commercial licensing terms
-├── LICENSES/                 <- REUSE license texts
-├── REUSE.toml                <- Machine-readable SPDX metadata
-├── README.md
-├── inventory.py              <- AI-compat inventory: kind|name|locator lines (ADR-315)
-├── demo.py                   <- AI-compat scripted drive: WORLD-DELTA lines (ADR-315)
+├── COMMERCIAL.md             <- commercial licensing terms
+├── LICENSES/                 <- REUSE licence texts
+├── REUSE.toml                <- machine-readable SPDX metadata
 └── .aikit/                   <- this project's memory: record, ledger, decisions
 ```
+
+## Verification
+
+`cargo test` runs unit tests next to every module, CLI integration tests, and
+the doctest. The suite includes:
+
+- greedy vs lazy quantifiers, counted repeats, alternation priority,
+  captures, anchors, word boundaries, UTF-8 byte offsets, empty matches;
+- CLI exit codes, count / invert / fixed-string / directory modes;
+- a pathological `(a+)+$` input that must finish in bounded time;
+- regression cases found by differential review against Python's `re` under
+  `re.ASCII` (783 randomized patterns/inputs across two fuzz passes, all
+  agreeing on the leftmost match), covering counted repeats, alternation
+  priority, nested quantifiers, Unicode byte offsets and ASCII word boundaries.
 
 ## 📜 License
 

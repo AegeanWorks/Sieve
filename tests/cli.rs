@@ -1,0 +1,143 @@
+//! End-to-end tests of the `sieve` binary. No test spawns a shell and no test
+//! sleeps; temporary directories are removed with an explicit guard.
+
+use std::fs;
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+fn run(args: &[&str], stdin: Option<&str>) -> (i32, String, String) {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_sieve"))
+        .args(args)
+        .stdin(if stdin.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("sieve binary must run");
+    if let Some(text) = stdin {
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(text.as_bytes())
+            .unwrap();
+    }
+    let output = child.wait_with_output().unwrap();
+    (
+        output.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&output.stdout).into_owned(),
+        String::from_utf8_lossy(&output.stderr).into_owned(),
+    )
+}
+
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(tag: &str) -> Self {
+        let path = std::env::temp_dir().join(format!("sieve-test-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+
+    fn write(&self, name: &str, text: &str) -> String {
+        let path = self.0.join(name);
+        fs::write(&path, text).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn stdin_search_and_exit_codes() {
+    let (code, out, _) = run(&["error"], Some("ok\nerror here\nagain\n"));
+    assert_eq!(code, 0);
+    assert_eq!(out, "2:error here\n");
+
+    let (code, out, _) = run(&["missing"], Some("ok\nfine\n"));
+    assert_eq!(code, 1);
+    assert!(out.is_empty());
+}
+
+#[test]
+fn flags_count_invert_and_fixed_strings() {
+    let text = "Alpha\nbeta\nalpha\n";
+    let (code, out, _) = run(&["-i", "-c", "alpha"], Some(text));
+    assert_eq!(code, 0);
+    assert_eq!(out, "2\n");
+
+    let (_, out, _) = run(&["-v", "alpha"], Some(text));
+    assert_eq!(out, "1:Alpha\n2:beta\n");
+
+    let (_, out, _) = run(&["-F", "a.c"], Some("a.c\nabc\n"));
+    assert_eq!(out, "1:a.c\n");
+}
+
+#[test]
+fn file_paths_and_files_with_matches() {
+    let dir = TempDir::new("paths");
+    let a = dir.write("a.txt", "hit\nmiss\n");
+    let b = dir.write("b.txt", "nothing\n");
+    let (code, out, _) = run(&["-l", "hit", &a, &b], None);
+    assert_eq!(code, 0);
+    assert_eq!(out, format!("{a}\n"));
+}
+
+#[test]
+fn directory_walk_is_sorted_and_skips_hidden() {
+    let dir = TempDir::new("walk");
+    fs::create_dir_all(dir.0.join(".hidden")).unwrap();
+    dir.write("b.txt", "needle\n");
+    dir.write("a.txt", "needle\n");
+    dir.write(".hidden/c.txt", "needle\n");
+    let path = dir.0.to_string_lossy().into_owned();
+    let (_, out, _) = run(&["-n", "needle", &path], None);
+    let lines: Vec<&str> = out.lines().collect();
+    assert_eq!(lines.len(), 2);
+    assert!(lines[0].contains("a.txt"));
+    assert!(lines[1].contains("b.txt"));
+}
+
+#[test]
+fn debug_prints_program() {
+    let (code, out, _) = run(&["--debug", "a+"], None);
+    assert_eq!(code, 0);
+    assert!(out.contains("pattern: a+"));
+    assert!(out.contains("split"));
+    assert!(out.contains("match"));
+}
+
+#[test]
+fn bad_pattern_reports_why_and_fix() {
+    let (code, _, err) = run(&["(unclosed"], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("Why:"));
+    assert!(err.contains("Fix:"));
+}
+
+#[test]
+fn pathological_pattern_stays_linear() {
+    // A backtracking engine explodes on this input. Sieve must finish quickly.
+    let (tx, rx) = mpsc::channel();
+    thread::spawn(move || {
+        let payload = format!("{}b", "a".repeat(4000));
+        let result = run(&[r"(a+)+$"], Some(&payload));
+        let _ = tx.send(result);
+    });
+    let (code, _, _) = rx
+        .recv_timeout(Duration::from_secs(5))
+        .expect("engine must not backtrack exponentially");
+    assert_eq!(code, 1);
+}

@@ -1,0 +1,442 @@
+//! `sieve` — a small ripgrep-style search CLI built on the Sieve engine.
+//!
+//! Exit codes: 0 = a match was found, 1 = no match, 2 = an error occurred.
+
+use std::fs;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+
+use sieve::ast::Flags;
+use sieve::Match;
+use sieve::Regex;
+
+const HELP: &str = "\
+Sieve — deterministic, dependency-free regular-expression search
+
+USAGE:
+    sieve [OPTIONS] PATTERN [PATH...]
+    sieve [OPTIONS] -e PATTERN [PATH...]
+
+With no PATH, Sieve reads standard input. Directories are walked recursively
+in sorted order; hidden files and binary files are skipped.
+
+OPTIONS:
+    -i, --ignore-case          case-insensitive matching
+    -m, --multiline            ^ and $ also match at line boundaries
+    -s, --dotall               . also matches newline
+    -n, --line-number          show line numbers (default)
+        --no-line-number       hide line numbers
+    -v, --invert-match         show lines that do not match
+    -c, --count                print a match count per source
+    -l, --files-with-matches   print only the names of matching sources
+    -q, --quiet                no output; exit 0 on a match, 1 otherwise
+    -F, --fixed-strings        treat PATTERN as a literal string
+    -x, --line-regexp          match the whole line
+    -A N, --after-context N    show N lines after each match
+    -B N, --before-context N   show N lines before each match
+    -C N, --context N          show N lines on both sides
+    -e PATTERN                 use PATTERN as the expression
+        --color                highlight matches with ANSI colour
+        --debug                print the compiled NFA and exit
+    -h, --help                 print this help
+    -V, --version              print the version
+
+PATTERN SYNTAX:
+    .  [abc]  [a-z]  [^x]  \\d \\D \\w \\W \\s \\S
+    ^  $  \\b \\B  (...)  (?:...)  a|b
+    *  +  ?  {m}  {m,}  {m,n}   (append ? for lazy)
+    (?i) (?m) (?s) and scoped (?i:...) / (?-i)
+    Backreferences and look-around are intentionally unsupported.
+
+EXAMPLES:
+    sieve -n 'error|warn' logs/app.log
+    sieve -i 'todo' src/
+    sieve -c '^\\s*fn ' src/*.rs
+    cat file.txt | sieve 'needle'
+";
+
+#[derive(Default)]
+struct Options {
+    ignore_case: bool,
+    multi_line: bool,
+    dot_all: bool,
+    line_number: bool,
+    invert: bool,
+    count: bool,
+    files_only: bool,
+    quiet: bool,
+    fixed: bool,
+    line_regexp: bool,
+    color: bool,
+    debug: bool,
+    before: usize,
+    after: usize,
+    pattern: Option<String>,
+    paths: Vec<String>,
+}
+
+fn fail(message: &str, why: &str, fix: &str) -> ! {
+    eprintln!("sieve: error: {message}");
+    eprintln!("Why: {why}");
+    eprintln!("Fix: {fix}");
+    std::process::exit(2);
+}
+
+fn take_value(args: &[String], index: &mut usize, flag: &str) -> String {
+    *index += 1;
+    match args.get(*index) {
+        Some(value) => value.clone(),
+        None => fail(
+            &format!("{flag} needs a value"),
+            "a flag that takes a number or pattern was left without one",
+            &format!("pass a value, e.g. {flag} 3"),
+        ),
+    }
+}
+
+fn parse_number(value: &str, flag: &str) -> usize {
+    value.parse().unwrap_or_else(|_| {
+        fail(
+            &format!("{flag} expects a non-negative integer, got '{value}'"),
+            "context sizes must be whole numbers",
+            &format!("pass a number, e.g. {flag} 2"),
+        )
+    })
+}
+
+fn parse_args() -> Options {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut opts = Options {
+        line_number: true,
+        ..Options::default()
+    };
+    let mut i = 0;
+    let mut positional_only = false;
+    while i < args.len() {
+        let arg = &args[i];
+        if positional_only {
+            push_operand(&mut opts, arg);
+            i += 1;
+            continue;
+        }
+        match arg.as_str() {
+            "--" => positional_only = true,
+            "-i" | "--ignore-case" => opts.ignore_case = true,
+            "-m" | "--multiline" => opts.multi_line = true,
+            "-s" | "--dotall" => opts.dot_all = true,
+            "-n" | "--line-number" => opts.line_number = true,
+            "--no-line-number" => opts.line_number = false,
+            "-v" | "--invert-match" => opts.invert = true,
+            "-c" | "--count" => opts.count = true,
+            "-l" | "--files-with-matches" => opts.files_only = true,
+            "-q" | "--quiet" => opts.quiet = true,
+            "-F" | "--fixed-strings" => opts.fixed = true,
+            "-x" | "--line-regexp" => opts.line_regexp = true,
+            "--color" => opts.color = true,
+            "--debug" => opts.debug = true,
+            "-h" | "--help" => {
+                print!("{HELP}");
+                std::process::exit(0);
+            }
+            "-V" | "--version" => {
+                println!("sieve {}", env!("CARGO_PKG_VERSION"));
+                std::process::exit(0);
+            }
+            "-C" | "--context" => {
+                let value = take_value(&args, &mut i, arg);
+                let n = parse_number(&value, arg);
+                opts.before = n;
+                opts.after = n;
+            }
+            "-A" | "--after-context" => {
+                let value = take_value(&args, &mut i, arg);
+                opts.after = parse_number(&value, arg);
+            }
+            "-B" | "--before-context" => {
+                let value = take_value(&args, &mut i, arg);
+                opts.before = parse_number(&value, arg);
+            }
+            "-e" => {
+                let value = take_value(&args, &mut i, arg);
+                opts.pattern = Some(value);
+            }
+            other if other.starts_with('-') => fail(
+                &format!("unknown option '{other}'"),
+                "the option is not part of Sieve's interface",
+                "run 'sieve --help' to see the supported options",
+            ),
+            other => push_operand(&mut opts, other),
+        }
+        i += 1;
+    }
+    opts
+}
+
+fn push_operand(opts: &mut Options, value: &str) {
+    if opts.pattern.is_none() {
+        opts.pattern = Some(value.to_string());
+    } else {
+        opts.paths.push(value.to_string());
+    }
+}
+
+fn escape_literal(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() * 2);
+    for ch in text.chars() {
+        if r"\.+*?()|[]{}^$-".contains(ch) {
+            out.push('\\');
+        }
+        out.push(ch);
+    }
+    out
+}
+
+struct Source {
+    name: String,
+    lines: Vec<String>,
+}
+
+fn split_lines(text: &str) -> Vec<String> {
+    text.lines().map(|line| line.to_string()).collect()
+}
+
+fn read_source(path: &Path) -> Option<Source> {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(err) => fail(
+            &format!("cannot read '{}': {err}", path.display()),
+            "the path exists but cannot be opened",
+            "check the file permissions and try again",
+        ),
+    };
+    if bytes.contains(&0) {
+        return None; // binary
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    Some(Source {
+        name: path.to_string_lossy().into_owned(),
+        lines: split_lines(&text),
+    })
+}
+
+fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) {
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(err) => fail(
+            &format!("cannot list '{}': {err}", dir.display()),
+            "the directory cannot be read",
+            "check the directory permissions and try again",
+        ),
+    };
+    let mut paths: Vec<PathBuf> = entries
+        .filter_map(|entry| entry.ok().map(|e| e.path()))
+        .collect();
+    paths.sort();
+    for path in paths {
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if name.starts_with('.') {
+            continue;
+        }
+        let file_type = match fs::symlink_metadata(&path) {
+            Ok(meta) => meta.file_type(),
+            Err(_) => continue,
+        };
+        if file_type.is_dir() {
+            walk_dir(&path, out);
+        } else if file_type.is_file() {
+            out.push(path);
+        }
+    }
+}
+
+fn collect_sources(paths: &[String]) -> Vec<Source> {
+    if paths.is_empty() {
+        let mut bytes = Vec::new();
+        if let Err(err) = std::io::stdin().read_to_end(&mut bytes) {
+            fail(
+                &format!("cannot read standard input: {err}"),
+                "stdin could not be read",
+                "pipe a file into sieve or pass a path",
+            );
+        }
+        let text = String::from_utf8_lossy(&bytes);
+        return vec![Source {
+            name: "(standard input)".to_string(),
+            lines: split_lines(&text),
+        }];
+    }
+
+    let mut files = Vec::new();
+    for raw in paths {
+        let path = Path::new(raw);
+        let meta = match fs::symlink_metadata(path) {
+            Ok(meta) => meta,
+            Err(err) => fail(
+                &format!("no such path '{raw}': {err}"),
+                "the path does not exist or cannot be inspected",
+                "check the spelling and try again",
+            ),
+        };
+        if meta.is_dir() {
+            walk_dir(path, &mut files);
+        } else {
+            files.push(path.to_path_buf());
+        }
+    }
+
+    files.iter().filter_map(|path| read_source(path)).collect()
+}
+
+fn prefix(
+    source: &Source,
+    opts: &Options,
+    show_path: bool,
+    line_no: usize,
+    context: bool,
+) -> String {
+    let sep = if context { '-' } else { ':' };
+    let mut out = String::new();
+    if show_path {
+        out.push_str(&source.name);
+        out.push(sep);
+    }
+    if opts.line_number {
+        out.push_str(&line_no.to_string());
+        out.push(sep);
+    }
+    out
+}
+
+fn render_line(line: &str, matched: Option<&Match>, opts: &Options) -> String {
+    if !opts.color {
+        return line.to_string();
+    }
+    match matched {
+        Some(m) => {
+            let mut out = String::with_capacity(line.len() + 16);
+            out.push_str(&line[..m.start]);
+            out.push_str("\x1b[1;31m");
+            out.push_str(&line[m.start..m.end]);
+            out.push_str("\x1b[0m");
+            out.push_str(&line[m.end..]);
+            out
+        }
+        None => line.to_string(),
+    }
+}
+
+fn print_normal(source: &Source, matches: &[Option<Match>], opts: &Options, show_path: bool) {
+    let is_context = opts.before > 0 || opts.after > 0;
+    let mut previous_end = 0usize;
+    let mut first_block = true;
+
+    for (idx, hit) in matches.iter().enumerate() {
+        let is_hit = hit.is_some() != opts.invert;
+        if !is_hit {
+            continue;
+        }
+        let start = idx.saturating_sub(opts.before);
+        let end = (idx + opts.after + 1).min(source.lines.len());
+        if is_context {
+            if !first_block && start > previous_end {
+                println!("--");
+            }
+            first_block = false;
+            for line_idx in start..end {
+                let sep = if line_idx == idx { ':' } else { '-' };
+                let mut p = String::new();
+                if show_path {
+                    p.push_str(&source.name);
+                    p.push(sep);
+                }
+                if opts.line_number {
+                    p.push_str(&(line_idx + 1).to_string());
+                    p.push(sep);
+                }
+                let matched = if line_idx == idx { hit.as_ref() } else { None };
+                println!("{p}{}", render_line(&source.lines[line_idx], matched, opts));
+            }
+            previous_end = end;
+        } else {
+            let p = prefix(source, opts, show_path, idx + 1, false);
+            let shown = if opts.invert { None } else { hit.as_ref() };
+            println!("{p}{}", render_line(&source.lines[idx], shown, opts));
+        }
+    }
+}
+
+fn main() {
+    let opts = parse_args();
+    let raw_pattern = match &opts.pattern {
+        Some(pattern) => pattern.clone(),
+        None => fail(
+            "no pattern was given",
+            "Sieve needs an expression to search for",
+            "run 'sieve PATTERN [PATH...]' or 'sieve --help'",
+        ),
+    };
+
+    let pattern = if opts.fixed {
+        escape_literal(&raw_pattern)
+    } else if opts.line_regexp {
+        format!("^(?:{raw_pattern})$")
+    } else {
+        raw_pattern.clone()
+    };
+
+    let flags = Flags {
+        ignore_case: opts.ignore_case,
+        multi_line: opts.multi_line,
+        dot_all: opts.dot_all,
+    };
+    let regex = match Regex::with_flags(&pattern, flags) {
+        Ok(regex) => regex,
+        Err(err) => fail(
+            &format!("invalid pattern: {err}"),
+            "the expression could not be parsed into an NFA",
+            "check the syntax near the reported column; escape literal metacharacters with '\\'",
+        ),
+    };
+
+    if opts.debug {
+        println!("pattern: {pattern}");
+        print!("{}", regex.debug_program());
+        return;
+    }
+
+    let sources = collect_sources(&opts.paths);
+    let show_path = sources.len() > 1;
+    let mut any_match = false;
+
+    for source in &sources {
+        let hits: Vec<Option<Match>> = source.lines.iter().map(|line| regex.find(line)).collect();
+        let matched_lines = hits
+            .iter()
+            .filter(|hit| hit.is_some() != opts.invert)
+            .count();
+        if matched_lines > 0 {
+            any_match = true;
+        }
+
+        if opts.quiet {
+            continue;
+        }
+        if opts.files_only {
+            if matched_lines > 0 {
+                println!("{}", source.name);
+            }
+            continue;
+        }
+        if opts.count {
+            if show_path {
+                println!("{}:{matched_lines}", source.name);
+            } else {
+                println!("{matched_lines}");
+            }
+            continue;
+        }
+        print_normal(source, &hits, &opts, show_path);
+    }
+
+    std::process::exit(if any_match { 0 } else { 1 });
+}

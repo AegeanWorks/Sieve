@@ -1,0 +1,20 @@
+[package]
+name = "sieve"
+version = "0.1.0"
+edition = "2021"
+description = "A deterministic, dependency-free regular-expression engine and search CLI in Rust."
+license = "LicenseRef-AL-1.1"
+publish = false
+
+[dependencies]
+
+[lib]
+name = "sieve"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sieve"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 2

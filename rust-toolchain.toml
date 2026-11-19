@@ -1,0 +1,6 @@
+# This host has no MSVC `link.exe`; the installed MinGW-backed GNU toolchain
+# links correctly. Pin it so a plain `cargo test` works out of the box.
+# On non-Windows hosts, remove this file (or select the host toolchain).
+[toolchain]
+channel = "stable-x86_64-pc-windows-gnu"
+components = ["rustfmt", "clippy"]
