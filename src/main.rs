@@ -161,7 +161,7 @@ fn parse_number(value: &str, flag: &str) -> usize {
 /// Parse a byte size with an optional K/M/G suffix (case-insensitive, an
 /// optional trailing `B` is accepted).
 fn parse_size(value: &str) -> u64 {
-    let trimmed = value.trim_end_matches(['B', 'b']);
+    let trimmed = value.strip_suffix(['B', 'b']).unwrap_or(value);
     let (digits, multiplier) = match trimmed.chars().last() {
         Some('K' | 'k') => (&trimmed[..trimmed.len() - 1], 1024u64),
         Some('M' | 'm') => (&trimmed[..trimmed.len() - 1], 1024u64 * 1024),
