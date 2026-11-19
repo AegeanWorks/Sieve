@@ -154,6 +154,7 @@ correct without backtracking.
 sieve/
 ├── .gitattributes            <- LF line endings on every platform
 ├── .gitignore                <- transient AIKit state and target/ excluded
+├── Cargo.lock                <- pinned dependency graph (only this crate)
 ├── Cargo.toml                <- zero dependencies, lib + bin
 ├── README.md                 <- this file
 ├── rust-toolchain.toml       <- pinned GNU toolchain for this host
