@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-media-2026",
+    "task_id": "sieve-publish-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795113695.6026592,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795114477.3767357,
     "owner": "opencode:sieve",
-    "lease_until": 1795120895.6026592,
+    "lease_until": 1795121677.3767357,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -15,36 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795113724.1294763,
-    "completed_head": "27fbde8466eac54700decf517596a8ac64974678",
-    "completed_tree": "af2a3ba713393347f4cb6b9e5bfd73d3a8a51ac4"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 17",
-      "phase_num": 3,
-      "description": "Reforge stage 17: stage 17 host review reviewed; run active; coverage 14/14",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795107900.4429226,
-      "timestamp_str": "2026-11-19 20:05:00",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 18",
-      "phase_num": 3,
-      "description": "Reforge stage 18: window 54, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795107950.8097625,
-      "timestamp_str": "2026-11-19 20:05:50",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
     {
       "task_id": "reforge:run-1",
       "phase": "reforge stage 18",
@@ -329,6 +302,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-publish-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Publish Sieve publicly and push reforge repair windows; record published state",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795114464.0104868,
+      "timestamp_str": "2026-11-19 21:54:24",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "The user authorized public publication; the project needed a remote, a gated push, and reforge's pushed flags reconciled with the published commits.",
+        "benefits": "The project and all repair commits are available at github.com/AegeanWorks/Sieve with clean delivery state.",
+        "risks": "contract: only sanctioned push/gate paths may publish; dependency: GitHub credentials; concurrency: none; state: reforge pushed flags must match the remote.",
+        "mitigation": "used aikit publish --dry-run, then publish --public, verified commits on origin/master, used reforge mark_delivered, then a gated aikit push."
+      },
+      "plan_digest": "5a1dd3e3fd470c6ff249e1fe8f83108f62b5a1e3410fd9921575607593b0c0d3",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-publish-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Public repository created, all commits pushed, reforge unpushed flags cleared, 5/5 gates passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795114477.3767357,
+      "timestamp_str": "2026-11-19 21:54:37",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }
