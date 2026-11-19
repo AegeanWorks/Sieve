@@ -22,93 +22,6 @@
   },
   "checkpoints": [
     {
-      "task_id": "sieve-example-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add examples/basic.rs runnable library tour and a second doctest for flags/iteration; README tree and usage updated",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795089818.417509,
-      "timestamp_str": "2026-11-19 15:03:38",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "The library API was documented but had no runnable, end-to-end example that a cold-starting user could try immediately.",
-        "benefits": "A one-command demonstration of captures, iteration, flags, UTF-8 spans, debug listing and errors, plus an extra doctest in the verification suite.",
-        "risks": "contract: example must compile under clippy --all-targets and stay deterministic; dependency: none; concurrency: none; state: none.",
-        "mitigation": "run the example and assert its output, keep all asserts library-side so it cannot silently drift, full gates before commit."
-      },
-      "plan_digest": "cf64cba885ba28e9457910ab887aebc9e44053eb03b5485f4214ec49f75dd88d",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-example-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] Runnable example verified, 63 tests green including 2 doctests, clippy/fmt clean, 5/5 gates passed",
-      "files_affected": [
-        "examples/basic.rs",
-        "src/lib.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795089849.7299488,
-      "timestamp_str": "2026-11-19 15:04:09",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-example-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-example-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795089889.8905203,
-      "timestamp_str": "2026-11-19 15:04:49",
-      "agent": "opencode:sieve",
-      "head": "726851c208b06e3fba6f1bcef841adb0472f3b22",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "sieve-word-regexp-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add -w/--word-regexp wrapping every pattern with word boundaries; works with -e/-f/-F/-U and all output modes, rejects -x, 2 new CLI tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795090142.8428688,
-      "timestamp_str": "2026-11-19 15:09:02",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "Whole-word searching required writing \\\\b(?:...)\\\\b by hand, which was easy to get wrong and awkward with multiple patterns.",
-        "benefits": "One flag applies consistent ASCII word-boundary semantics to every pattern without changing capture groups.",
-        "risks": "contract: wrapping must apply per pattern and preserve captures; dependency: none; concurrency: none; state: -x combination is ambiguous and rejected.",
-        "mitigation": "golden output comparisons with and without -w, literal and multi-pattern cases, whole-file case, debug listing, and conflict test; full gates."
-      },
-      "plan_digest": "5cab3cd0e34940faaeae463a172721e94de8acbe2b73e98923fb7618942b4f17",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
       "task_id": "sieve-word-regexp-2026",
       "phase": "phase 4",
       "phase_num": 4,
@@ -395,6 +308,56 @@
       "status": "in_progress",
       "timestamp": 1795105378.6590278,
       "timestamp_str": "2026-11-19 19:22:58",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 2",
+      "phase_num": 3,
+      "description": "Reforge stage 2: window 6, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795105472.7043202,
+      "timestamp_str": "2026-11-19 19:24:32",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 2",
+      "phase_num": 3,
+      "description": "Reforge stage 2: stage 2 host review reviewed; run active; coverage 25/25",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795105638.0083644,
+      "timestamp_str": "2026-11-19 19:27:18",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 2",
+      "phase_num": 3,
+      "description": "Reforge stage 2: stage 2 host review reviewed; run active; coverage 25/25",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795105691.5925844,
+      "timestamp_str": "2026-11-19 19:28:11",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 2",
+      "phase_num": 3,
+      "description": "Reforge stage 2: window 6, 3 commit(s), 3 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit a166165 verified-but-unpushed (improvement=1)",
+      "files_affected": [
+        "tests/cli.rs"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795105691.6222432,
+      "timestamp_str": "2026-11-19 19:28:11",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
     }
