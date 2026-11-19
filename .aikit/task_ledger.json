@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-whole-file-2026",
+    "task_id": "sieve-repeatable-e-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795086732.6303725,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795087103.6697595,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
     "continuations": [],
@@ -14,54 +14,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795086762.2972102,
-    "completed_head": "a5c92f3ba71689bdb21ec3fb90aeec0bd4bb887c",
-    "completed_tree": "23087d1e65eaabbcfc59ea3559d3dbd99a29931e"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-regex-engine-v1",
-      "phase": "phase 3",
-      "phase_num": 3,
-      "description": "[2/5] Implemented AST, recursive-descent parser, Thompson compiler, NFA program and Pike VM with capture slots; 15 unit tests green",
-      "files_affected": [
-        "src/ast.rs",
-        "src/parser.rs",
-        "src/compile.rs",
-        "src/program.rs",
-        "src/matcher.rs"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795066591.28793,
-      "timestamp_str": "2026-11-19 08:36:31",
-      "agent": "opencode:sieve",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-regex-engine-v1",
-      "phase": "phase 3",
-      "phase_num": 3,
-      "description": "[3/5] Implemented the ripgrep-like CLI: stdin/files/dirs, line numbers, count, files-with-matches, invert, fixed-strings, line-regexp, context, colour, debug listing, Why/Fix errors and 0/1/2 exit codes",
-      "files_affected": [
-        "src/main.rs"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795066597.9284518,
-      "timestamp_str": "2026-11-19 08:36:37",
-      "agent": "opencode:sieve",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-regex-engine-v1",
       "phase": "phase 3",
@@ -421,6 +376,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-repeatable-e-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Make -e repeatable with OR semantics: earliest match across patterns, first -e wins ties; shared flags, debug prints each program, 3 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795087080.317845,
+      "timestamp_str": "2026-11-19 14:18:00",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "A single -e overwrote any previous one, so callers could not search for several alternatives without hand-building a pattern and renumbering capture groups.",
+        "benefits": "Multiple independent patterns compose cleanly, preserve their own capture groups, and work in line, whole-file and JSON modes.",
+        "risks": "contract: tie-breaking must be deterministic; dependency: none; concurrency: none; state: non-overlapping iteration must still terminate on empty matches.",
+        "mitigation": "golden assertions for earliest-match and first-pattern tie-break, whole-file multi-pattern iteration, and offending-pattern diagnostics; full gates before commit."
+      },
+      "plan_digest": "96e1b584442b1d3d843d68cd0d2c7739ee0501c59a269ceae101c52996de1ab5",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-repeatable-e-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Repeatable -e complete; 43 tests green, clippy/fmt clean, earliest-match and first-pattern tie-break verified in JSON and whole-file modes, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795087103.6697595,
+      "timestamp_str": "2026-11-19 14:18:23",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

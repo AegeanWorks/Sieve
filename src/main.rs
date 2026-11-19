@@ -36,7 +36,7 @@ OPTIONS:
     -A N, --after-context N    show N lines after each match
     -B N, --before-context N   show N lines before each match
     -C N, --context N          show N lines on both sides
-    -e PATTERN                 use PATTERN as the expression
+    -e PATTERN                 use PATTERN (repeatable; patterns are OR-ed)
         --color                highlight matches with ANSI colour
         --json                 one JSON object per matching line
         --debug                print the compiled NFA and exit
@@ -75,7 +75,7 @@ struct Options {
     debug: bool,
     before: usize,
     after: usize,
-    pattern: Option<String>,
+    patterns: Vec<String>,
     paths: Vec<String>,
 }
 
@@ -164,7 +164,7 @@ fn parse_args() -> Options {
             }
             "-e" => {
                 let value = take_value(&args, &mut i, arg);
-                opts.pattern = Some(value);
+                opts.patterns.push(value);
             }
             other if other.starts_with('-') => fail(
                 &format!("unknown option '{other}'"),
@@ -179,8 +179,8 @@ fn parse_args() -> Options {
 }
 
 fn push_operand(opts: &mut Options, value: &str) {
-    if opts.pattern.is_none() {
-        opts.pattern = Some(value.to_string());
+    if opts.patterns.is_empty() {
+        opts.patterns.push(value.to_string());
     } else {
         opts.paths.push(value.to_string());
     }
@@ -193,6 +193,42 @@ fn escape_literal(text: &str) -> String {
             out.push('\\');
         }
         out.push(ch);
+    }
+    out
+}
+
+/// Best match across all compiled patterns at or after `offset`. Patterns are
+/// tried in order: the first one matching at the earliest position wins, which
+/// mirrors leftmost-first alternation.
+fn find_best_from(regexes: &[Regex], text: &str, offset: usize) -> Option<Match> {
+    let mut best: Option<Match> = None;
+    for regex in regexes {
+        if let Some(m) = regex.find_from(text, offset) {
+            if best.as_ref().is_none_or(|old| m.start < old.start) {
+                best = Some(m);
+            }
+        }
+    }
+    best
+}
+
+/// Non-overlapping matches across all patterns, advancing past empty matches
+/// so the loop always terminates.
+fn collect_matches(regexes: &[Regex], text: &str) -> Vec<Match> {
+    let mut out = Vec::new();
+    let mut pos = 0usize;
+    while pos <= text.len() {
+        let Some(m) = find_best_from(regexes, text, pos) else {
+            break;
+        };
+        let end = m.end;
+        out.push(m);
+        if end == pos {
+            let step = text[end..].chars().next().map_or(1, |c| c.len_utf8());
+            pos = end + step;
+        } else {
+            pos = end;
+        }
     }
     out
 }
@@ -530,42 +566,46 @@ fn main() {
             "run --json alone with a pattern and optional paths",
         );
     }
-    let raw_pattern = match &opts.pattern {
-        Some(pattern) => pattern.clone(),
-        None => fail(
+    if opts.patterns.is_empty() {
+        fail(
             "no pattern was given",
             "Sieve needs an expression to search for",
             "run 'sieve PATTERN [PATH...]' or 'sieve --help'",
-        ),
-    };
-
-    let pattern = if opts.fixed {
-        escape_literal(&raw_pattern)
-    } else if opts.line_regexp {
-        format!("^(?:{raw_pattern})$")
-    } else {
-        raw_pattern.clone()
-    };
+        );
+    }
 
     let flags = Flags {
         ignore_case: opts.ignore_case,
         multi_line: opts.multi_line,
         dot_all: opts.dot_all,
     };
-    let regex = match Regex::with_flags(&pattern, flags) {
-        Ok(regex) => regex,
-        Err(err) => fail(
-            &format!("invalid pattern: {err}"),
-            "the expression could not be parsed into an NFA",
-            "check the syntax near the reported column; escape literal metacharacters with '\\'",
-        ),
-    };
+    let mut regexes = Vec::with_capacity(opts.patterns.len());
+    for raw_pattern in &opts.patterns {
+        let pattern = if opts.fixed {
+            escape_literal(raw_pattern)
+        } else if opts.line_regexp {
+            format!("^(?:{raw_pattern})$")
+        } else {
+            raw_pattern.clone()
+        };
+        match Regex::with_flags(&pattern, flags) {
+            Ok(regex) => regexes.push((pattern, regex)),
+            Err(err) => fail(
+                &format!("invalid pattern '{pattern}': {err}"),
+                "the expression could not be parsed into an NFA",
+                "check the syntax near the reported column; escape literal metacharacters with '\\'",
+            ),
+        }
+    }
 
     if opts.debug {
-        println!("pattern: {pattern}");
-        print!("{}", regex.debug_program());
+        for (pattern, regex) in &regexes {
+            println!("pattern: {pattern}");
+            print!("{}", regex.debug_program());
+        }
         return;
     }
+    let regexes: Vec<Regex> = regexes.into_iter().map(|(_, regex)| regex).collect();
 
     let sources = collect_sources(&opts.paths);
     let show_path = sources.len() > 1;
@@ -573,7 +613,7 @@ fn main() {
 
     for source in &sources {
         if opts.whole_file {
-            let matches: Vec<Match> = regex.find_iter(&source.text).collect();
+            let matches = collect_matches(&regexes, &source.text);
             if !matches.is_empty() {
                 any_match = true;
             }
@@ -585,7 +625,11 @@ fn main() {
             continue;
         }
 
-        let hits: Vec<Option<Match>> = source.lines.iter().map(|line| regex.find(line)).collect();
+        let hits: Vec<Option<Match>> = source
+            .lines
+            .iter()
+            .map(|line| find_best_from(&regexes, line, 0))
+            .collect();
         let matched_lines = hits
             .iter()
             .filter(|hit| hit.is_some() != opts.invert)

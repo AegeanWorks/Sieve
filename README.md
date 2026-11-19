@@ -87,10 +87,16 @@ entries and binary files.
 | `-F, --fixed-strings` | treat the pattern as a literal string |
 | `-x, --line-regexp` | match the whole line |
 | `-A/-B/-C N` | lines of context after / before / around a match |
-| `-e PATTERN` | supply the pattern as an option |
+| `-e PATTERN` | supply a pattern; repeatable, patterns are OR-ed |
 | `--color` | highlight the match with ANSI colour |
 | `--json` | one JSON object per matching line (see below) |
 | `--debug` | print the compiled NFA and exit |
+
+`-e` may be repeated: `sieve -e cat -e dog logs/` searches for either pattern.
+Across patterns the match with the earliest start wins; when two patterns start
+at the same position the first `-e` wins, mirroring alternation. All patterns
+share the CLI flags (`-F`, `-x`, `-i`, `-m`, `-s`) and `--debug` prints each
+compiled program.
 
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
@@ -135,6 +141,7 @@ sieve -C 2 'panic' output.txt                 # two lines of context
 git status --short | sieve -F '?? '           # fixed-string search on a pipe
 sieve --json '(\w+)@(\w+\.\w+)' contacts.txt | jq -r '.groups[0]'
 sieve -U 'error:.*\n\s+at ' crash.log                 # match across two lines
+sieve -e 'error' -e 'panic' -e 'FATAL' app.log        # three patterns, OR-ed
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

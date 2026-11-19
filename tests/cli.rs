@@ -208,6 +208,50 @@ fn whole_file_rejects_line_only_modes() {
 }
 
 #[test]
+fn repeated_e_patterns_are_ored() {
+    let (code, out, _) = run(
+        &["--json", "-e", "cat", "-e", "dog"],
+        Some("a dog and a cat\n"),
+    );
+    assert_eq!(code, 0);
+    // The earliest match wins across patterns.
+    assert!(out.contains(r#""match":"dog""#));
+
+    // On an equal start the first -e pattern wins, like alternation.
+    let (_, out, _) = run(&["--json", "-e", "a", "-e", "ab"], Some("ab\n"));
+    assert!(out.contains(r#""match":"a""#));
+}
+
+#[test]
+fn repeated_e_works_with_paths_flags_and_debug() {
+    let dir = TempDir::new("multi_e");
+    let file = dir.write("a.txt", "cat\ndog\n");
+    let (_, out, _) = run(&["-c", "-e", "cat", "-e", "dog", &file], None);
+    assert_eq!(out.trim_end(), "2");
+
+    let (_, out, _) = run(&["--json", "-F", "-e", "a.b", "-e", "zzz"], Some("a.b\n"));
+    assert!(out.contains(r#""match":"a.b""#));
+
+    let (_, out, _) = run(
+        &["-U", "--json", "-e", r"a\nb", "-e", "z"],
+        Some("x\na\nb\nz\n"),
+    );
+    assert_eq!(out.lines().count(), 2);
+
+    let (code, out, _) = run(&["--debug", "-e", "a", "-e", "b"], None);
+    assert_eq!(code, 0);
+    assert!(out.contains("pattern: a"));
+    assert!(out.contains("pattern: b"));
+}
+
+#[test]
+fn repeated_e_reports_the_offending_pattern() {
+    let (code, _, err) = run(&["-e", "a", "-e", "(unclosed"], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("invalid pattern '(unclosed'"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);
