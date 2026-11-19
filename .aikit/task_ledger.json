@@ -22,45 +22,6 @@
   },
   "checkpoints": [
     {
-      "task_id": "sieve-null-output-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] -0 complete; 69 tests green, clippy/fmt clean, raw-byte checks for all record modes and context conflict verified, 5/5 gates passed",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795091086.2403064,
-      "timestamp_str": "2026-11-19 15:24:46",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-null-output-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-null-output-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795091111.604927,
-      "timestamp_str": "2026-11-19 15:25:11",
-      "agent": "opencode:sieve",
-      "head": "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
       "task_id": "sieve-max-filesize-2026",
       "phase": "phase 2",
       "phase_num": 2,
@@ -122,30 +83,6 @@
         ],
         "forced": false
       }
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge run",
-      "phase_num": 3,
-      "description": "run started (start=3, step=3, stop=None)",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795104919.3875349,
-      "timestamp_str": "2026-11-19 19:15:19",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 1",
-      "phase_num": 3,
-      "description": "Reforge stage 1: window 3, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795104929.34426,
-      "timestamp_str": "2026-11-19 19:15:29",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
     },
     {
       "task_id": "reforge:run-1",
@@ -306,6 +243,56 @@
       "status": "in_progress",
       "timestamp": 1795106305.4895253,
       "timestamp_str": "2026-11-19 19:38:25",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 5",
+      "phase_num": 3,
+      "description": "Reforge stage 5: window 15, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106364.3572023,
+      "timestamp_str": "2026-11-19 19:39:24",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 5",
+      "phase_num": 3,
+      "description": "Reforge stage 5: stage 5 host review reviewed; run active; coverage 10/10",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106545.2605412,
+      "timestamp_str": "2026-11-19 19:42:25",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 5",
+      "phase_num": 3,
+      "description": "Reforge stage 5: stage 5 host review reviewed; run active; coverage 10/10",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106583.945173,
+      "timestamp_str": "2026-11-19 19:43:03",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 5",
+      "phase_num": 3,
+      "description": "Reforge stage 5: window 15, 3 commit(s), 3 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit 1040750 verified-but-unpushed (improvement=1)",
+      "files_affected": [
+        "tests/cli.rs"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795106583.970069,
+      "timestamp_str": "2026-11-19 19:43:03",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
     }

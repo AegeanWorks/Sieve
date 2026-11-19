@@ -30,7 +30,7 @@
       ],
       "status": "active",
       "created": "2026-11-19T19:15:19",
-      "updated": "2026-11-19T19:42:25",
+      "updated": "2026-11-19T19:43:03",
       "last_audit": {
         "run": "run-1",
         "stage": 5,
@@ -180,12 +180,12 @@
         },
         "gates": {},
         "delivery": {
-          "commit": "",
-          "short": "",
+          "commit": "1040750c3821ae029dc74c6de688c3362b2985b5",
+          "short": "1040750",
           "pushed": false,
           "push_error": null,
-          "empty": true,
-          "timestamp": "2026-11-19T19:39:24"
+          "empty": false,
+          "timestamp": "2026-11-19T19:43:03"
         },
         "timestamp": "2026-11-19T19:39:24",
         "dirty_targets": []
@@ -832,12 +832,12 @@
           },
           "gates": {},
           "delivery": {
-            "commit": "",
-            "short": "",
+            "commit": "1040750c3821ae029dc74c6de688c3362b2985b5",
+            "short": "1040750",
             "pushed": false,
             "push_error": null,
-            "empty": true,
-            "timestamp": "2026-11-19T19:39:24"
+            "empty": false,
+            "timestamp": "2026-11-19T19:43:03"
           },
           "timestamp": "2026-11-19T19:39:24",
           "dirty_targets": []
@@ -1014,12 +1014,12 @@
     },
     "gates": {},
     "delivery": {
-      "commit": "",
-      "short": "",
+      "commit": "1040750c3821ae029dc74c6de688c3362b2985b5",
+      "short": "1040750",
       "pushed": false,
       "push_error": null,
-      "empty": true,
-      "timestamp": "2026-11-19T19:39:24"
+      "empty": false,
+      "timestamp": "2026-11-19T19:43:03"
     },
     "timestamp": "2026-11-19T19:39:24",
     "dirty_targets": []
