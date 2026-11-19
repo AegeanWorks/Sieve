@@ -86,32 +86,6 @@
     },
     {
       "task_id": "reforge:run-1",
-      "phase": "reforge stage 2",
-      "phase_num": 3,
-      "description": "Reforge stage 2: window 6, 3 commit(s), 3 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit a166165 verified-but-unpushed (improvement=1)",
-      "files_affected": [
-        "tests/cli.rs"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795105691.6222432,
-      "timestamp_str": "2026-11-19 19:28:11",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 3",
-      "phase_num": 3,
-      "description": "Reforge stage 3: window 9, 3 commit(s), 1 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795105828.1157436,
-      "timestamp_str": "2026-11-19 19:30:28",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
       "phase": "reforge stage 3",
       "phase_num": 3,
       "description": "Reforge stage 3: stage 3 host review reviewed; run active; coverage 1/1",
@@ -293,6 +267,30 @@
       "status": "in_progress",
       "timestamp": 1795106843.8999958,
       "timestamp_str": "2026-11-19 19:47:23",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 8",
+      "phase_num": 3,
+      "description": "Reforge stage 8: window 24, 3 commit(s), 4 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106998.4037411,
+      "timestamp_str": "2026-11-19 19:49:58",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 8",
+      "phase_num": 3,
+      "description": "Reforge stage 8: stage 8 host review reviewed; run active; coverage 20/20",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795107084.4476302,
+      "timestamp_str": "2026-11-19 19:51:24",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
     }
