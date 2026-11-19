@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-pattern-file-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795087444.3610544,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
@@ -14,27 +14,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795087470.714544,
+    "completed_head": "e707974ce4fd94e02fdb922da6e2c0d0558a19c3",
+    "completed_tree": "ef0f04427bf6a013ae368d22975bc579069a2f1a"
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-regex-engine-v1",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[5/5] Post-review Phase 4: all 5 gates pass again after the priority-path and word-boundary fixes; 31 tests green, clippy/fmt clean, 783 differential cases agree with Python re; work still uncommitted pending user authorization",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795067592.8236797,
-      "timestamp_str": "2026-11-19 08:53:12",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-regex-engine-v1",
       "phase": "completed",
@@ -419,6 +404,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-pattern-file-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-pattern-file-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795087470.796126,
+      "timestamp_str": "2026-11-19 14:24:30",
+      "agent": "opencode:sieve",
+      "head": "e707974ce4fd94e02fdb922da6e2c0d0558a19c3",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
