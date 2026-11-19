@@ -81,6 +81,7 @@ entries and binary files.
 | `-s, --dotall` | `.` also matches newline |
 | `-U, --multiline-search` | search each source as one buffer, so matches can span lines |
 | `-n, --line-number` | show line numbers (default); `--no-line-number` hides them |
+| `--no-filename` | hide path prefixes when searching several sources |
 | `-v, --invert-match` | show non-matching lines |
 | `-o, --only-matching` | print every match, one per line, instead of the source line |
 | `-c, --count` | count matching lines per source |
@@ -157,6 +158,12 @@ other non-text output modes.
 `cat` no longer matches inside `scatter`. It combines with `-F`, `-U` and all
 output modes, but not with `-x` (whole-line matching).
 
+When several sources are searched, path prefixes are shown by default;
+`--no-filename` removes them from text, `-o` and count output. Combined with
+`--no-line-number` it produces just the matched text, which is convenient for
+pipelines. It cannot be combined with `--json`, `-l` or `-L`, which report names
+by definition.
+
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
 
@@ -213,6 +220,7 @@ sieve -o --max-count 3 '\b[A-Z]{2,}\b' app.log         # first three matches onl
 sieve -L 'error' logs/*.log                           # clean log files only
 sieve --color=always 'error' app.log | less -R         # keep colour through a pipe
 sieve -w 'TODO' src/                                   # whole-word TODO only
+sieve --no-filename -o --no-line-number 'error' logs/  # just the matched text
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

@@ -589,6 +589,61 @@ fn word_regexp_rejects_line_regexp() {
 }
 
 #[test]
+fn no_filename_suppresses_path_prefixes() {
+    let dir = TempDir::new("nofname");
+    let first = dir.write("a.txt", "error one\nok\n");
+    let second = dir.write("b.txt", "error two\n");
+
+    let (_, out, _) = run(&["error", &first, &second], None);
+    assert!(out.contains(&format!("{first}:1:error one")));
+
+    let (_, out, _) = run(&["--no-filename", "error", &first, &second], None);
+    assert_eq!(out, "1:error one\n1:error two\n");
+
+    let (_, out, _) = run(
+        &[
+            "--no-filename",
+            "--no-line-number",
+            "error",
+            &first,
+            &second,
+        ],
+        None,
+    );
+    assert_eq!(out, "error one\nerror two\n");
+
+    let (_, out, _) = run(&["-c", "--no-filename", "error", &first, &second], None);
+    assert_eq!(out, "1\n1\n");
+
+    let (_, out, _) = run(
+        &[
+            "-o",
+            "--no-line-number",
+            "--no-filename",
+            "error",
+            &first,
+            &second,
+        ],
+        None,
+    );
+    assert_eq!(out, "error\nerror\n");
+}
+
+#[test]
+fn no_filename_rejects_name_reporting_modes() {
+    for args in [
+        vec!["--no-filename", "--json", "x"],
+        vec!["--no-filename", "-l", "x"],
+        vec!["--no-filename", "-L", "x"],
+    ] {
+        let (code, _, err) = run(&args, Some("x\n"));
+        assert_eq!(code, 2);
+        assert!(err.contains("Why:"));
+        assert!(err.contains("Fix:"));
+    }
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

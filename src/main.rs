@@ -28,6 +28,7 @@ OPTIONS:
     -U, --multiline-search     search each file as one buffer (cross-line matches)
     -n, --line-number          show line numbers (default)
         --no-line-number       hide line numbers
+        --no-filename          hide path prefixes in multi-source output
     -v, --invert-match         show lines that do not match
     -o, --only-matching        print only the matched text, one match per line
     -c, --count                print a match count per source
@@ -92,6 +93,7 @@ struct Options {
     multi_line: bool,
     dot_all: bool,
     line_number: bool,
+    no_filename: bool,
     invert: bool,
     only_matching: bool,
     stats: bool,
@@ -166,6 +168,7 @@ fn parse_args() -> Options {
             "-U" | "--multiline-search" => opts.whole_file = true,
             "-n" | "--line-number" => opts.line_number = true,
             "--no-line-number" => opts.line_number = false,
+            "--no-filename" => opts.no_filename = true,
             "-v" | "--invert-match" => opts.invert = true,
             "-o" | "--only-matching" => opts.only_matching = true,
             "-c" | "--count" => opts.count = true,
@@ -735,6 +738,13 @@ fn main() {
             "run --json alone with a pattern and optional paths",
         );
     }
+    if opts.no_filename && (opts.json || opts.files_only || opts.files_without_match) {
+        fail(
+            "--no-filename cannot be combined with name-listing or JSON output",
+            "those modes report source names by definition, so hiding them would make the output empty",
+            "use --no-filename with text output, -o, -c or --stats",
+        );
+    }
     if opts.word_regexp && opts.line_regexp {
         fail(
             "--word-regexp cannot be combined with --line-regexp",
@@ -865,7 +875,7 @@ fn main() {
         ColorMode::Auto => std::io::stdout().is_terminal(),
     };
     let sources = collect_sources(&opts.paths);
-    let show_path = sources.len() > 1;
+    let show_path = sources.len() > 1 && !opts.no_filename;
     let mut any_match = false;
     let mut stats = Stats {
         sources: sources.len(),
