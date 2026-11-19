@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-example-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795089849.7299488,
     "owner": "opencode:sieve",
     "lease_until": 1795097049.7299488,
@@ -15,33 +15,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795089889.8255548,
+    "completed_head": "726851c208b06e3fba6f1bcef841adb0472f3b22",
+    "completed_tree": "82e9b8dbde632e93974b28fa0e82c99ee8ab0310"
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-only-matching-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add -o/--only-matching: print every non-overlapping match with optional line/path prefixes, works in line and -U modes, conflicts with line-oriented output modes, 3 new CLI tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795087756.5294538,
-      "timestamp_str": "2026-11-19 14:29:16",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "Sieve could only print whole matching lines, so extracting matched values required a second tool.",
-        "benefits": "grep -o style extraction with Sieve's leftmost-first semantics, multiple patterns and cross-line support.",
-        "risks": "contract: one output line per match and deterministic prefix format; dependency: none; concurrency: none; state: empty matches must not loop.",
-        "mitigation": "reuse collect_matches for non-overlap and empty-match advancement; golden output assertions and conflict tests; full gates before commit."
-      },
-      "plan_digest": "2b8b93af1a900f40dec04887f5cb9ad1f605ead2e318a366b6346f35e1e16dd1",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-only-matching-2026",
       "phase": "phase 4",
@@ -443,6 +422,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-example-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-example-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795089889.8905203,
+      "timestamp_str": "2026-11-19 15:04:49",
+      "agent": "opencode:sieve",
+      "head": "726851c208b06e3fba6f1bcef841adb0472f3b22",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
