@@ -227,6 +227,16 @@ Public surface: `Regex::{new, with_flags, find, find_from, find_iter,
 captures, is_match, debug_program, group_count}`, `Match`, `FindIter`, and the
 `ast`, `parser`, `compile`, `program`, `matcher` modules for inspection.
 
+A runnable tour of the whole API lives in `examples/basic.rs`:
+
+```bash
+cargo run --example basic
+```
+
+It demonstrates captures, iteration, flags, UTF-8 byte offsets, the debug
+program listing and parse errors. The library docs also contain two doctests
+covered by `cargo test`.
+
 ## Architecture
 
 ```
@@ -273,6 +283,8 @@ sieve/
 │   ├── compile.rs            <- Thompson construction
 │   ├── program.rs            <- NFA instructions
 │   └── matcher.rs            <- Pike VM
+├── examples/
+│   └── basic.rs              <- runnable library tour (`cargo run --example basic`)
 ├── tests/
 │   ├── cli.rs                <- end-to-end binary tests
 │   └── regressions.rs        <- leftmost-first cases found by differential review

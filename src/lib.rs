@@ -12,8 +12,21 @@
 //! assert_eq!(m.group(1, "mail me at ada@example.com"), Some("ada"));
 //! ```
 //!
+//! Flags and iteration:
+//!
+//! ```
+//! use sieve::{ast::Flags, Regex};
+//!
+//! let flags = Flags { multi_line: true, ..Flags::default() };
+//! let re = Regex::with_flags(r"^tail$", flags).unwrap();
+//! let text = "head\ntail";
+//! let found: Vec<&str> = re.find_iter(text).map(|m| m.as_str(text)).collect();
+//! assert_eq!(found, vec!["tail"]);
+//! ```
+//!
 //! Supported: literals, `.`, bracket classes with ranges and shorthands,
-//! anchors, word boundaries, groups (capturing and non-capturing), alternation,
+//! anchors (`^`, `$`, `\A`, `\z`), word boundaries, groups (capturing and
+//! non-capturing), alternation,
 //! greedy and lazy quantifiers (including `{m,n}`), and inline flags
 //! `(?i)`, `(?m)`, `(?s)` with scoped and negated forms.
 //!
