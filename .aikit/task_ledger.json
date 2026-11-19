@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-repeatable-e-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795087103.6697595,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
@@ -14,33 +14,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795087130.5153828,
+    "completed_head": "869a35470efa741d6a5645d7794903697adee209",
+    "completed_tree": "d07abc3c026cd09d21fcd2304e98357150bf2455"
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-regex-engine-v1",
-      "phase": "phase 3",
-      "phase_num": 3,
-      "description": "[4/5] Added 7 CLI integration tests including a bounded-time pathological-pattern proof, README, ADR-001, pinned GNU toolchain, .gitignore target/ and AI-compat demo/inventory; full suite green",
-      "files_affected": [
-        "tests/cli.rs",
-        "README.md",
-        ".aikit/decisions.md",
-        "rust-toolchain.toml",
-        "demo.py",
-        "inventory.py"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795066605.3263175,
-      "timestamp_str": "2026-11-19 08:36:45",
-      "agent": "opencode:sieve",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-regex-engine-v1",
       "phase": "phase 4",
@@ -422,6 +401,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-repeatable-e-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-repeatable-e-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795087131.875912,
+      "timestamp_str": "2026-11-19 14:18:51",
+      "agent": "opencode:sieve",
+      "head": "869a35470efa741d6a5645d7794903697adee209",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
