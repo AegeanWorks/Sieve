@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-max-filesize-2026",
+    "task_id": "sieve-reforge-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795091466.6491528,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795110249.4868448,
     "owner": "opencode:sieve",
-    "lease_until": 1795098666.6491528,
+    "lease_until": 1795117449.4868448,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -15,58 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795091492.4695237,
-    "completed_head": "09a7c193feac04d695bb1c2dfec298a75d9d8180",
-    "completed_tree": "83d20672449bb446ca5264b65f2a38babb29d347"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-max-filesize-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add --max-filesize with byte/K/M/G parsing to skip large files during directory walks; explicit paths still searched, 2 new CLI tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795091423.355034,
-      "timestamp_str": "2026-11-19 15:30:23",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "Walking large log or data directories pulled huge files into a search that only needed small ones.",
-        "benefits": "A size bound expressed naturally (2M) reduces IO without changing explicit-path behavior.",
-        "risks": "contract: limit applies only to directory walks, suffix parsing must be predictable; dependency: none; concurrency: none; state: symlink metadata avoids following links.",
-        "mitigation": "golden assertions for skip/include/explicit-path cases and invalid value diagnostics; full gates before commit."
-      },
-      "plan_digest": "27dff3c94588be504507581f14623a1646bdde18f2d132c7a72a396a89c783d9",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-max-filesize-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] --max-filesize complete; 71 tests green, clippy/fmt clean, skip/include/explicit-path and suffix parsing verified, 5/5 gates passed",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795091466.6491528,
-      "timestamp_str": "2026-11-19 15:31:06",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-max-filesize-2026",
       "phase": "completed",
@@ -287,6 +238,48 @@
       "timestamp_str": "2026-11-19 20:42:09",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "sieve-reforge-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Run reforge run-1 across all 66 commits: 22 stages reviewed, 6 findings accepted and repaired, full history audited",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795110190.7679837,
+      "timestamp_str": "2026-11-19 20:43:10",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "A full history audit was requested on the project; its repair commits and review records must be covered by a task so delivery stays fresh.",
+        "benefits": "Every commit in the project has a reviewed record, and six concrete defects or coverage gaps were fixed.",
+        "risks": "contract: repair commits must pass the test suite; dependency: none; concurrency: none; state: reforge state files must be committed.",
+        "mitigation": "each repair ran cargo test and was committed separately; final gates re-run before completion."
+      },
+      "plan_digest": "9256a17f443afb6a97d3039f6c521d8b1333302092388478aaea01175878d3cc",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-reforge-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Reforge run-1 complete: 22 stages, 66 commits audited, 5 accepted findings repaired (1 defect, 4 coverage improvements), 71 tests green, all gates pass",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795110249.4868448,
+      "timestamp_str": "2026-11-19 20:44:09",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }
