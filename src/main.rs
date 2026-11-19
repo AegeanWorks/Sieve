@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 use std::fs;
-use std::io::{IsTerminal, Read};
+use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 
 use sieve::ast::Flags;
@@ -35,6 +35,7 @@ OPTIONS:
     -l, --files-with-matches   print only the names of matching sources
     -L, --files-without-match  print only the names of sources with no matches
     -q, --quiet                no output; exit 0 on a match, 1 otherwise
+    -0, --null                 terminate each output record with a NUL byte
         --stats                print aggregate counts instead of matches
         --max-count N          report at most N results per source
     -F, --fixed-strings        treat PATTERN as a literal string
@@ -102,6 +103,7 @@ struct Options {
     files_only: bool,
     files_without_match: bool,
     quiet: bool,
+    null: bool,
     fixed: bool,
     word_regexp: bool,
     line_regexp: bool,
@@ -121,6 +123,15 @@ fn fail(message: &str, why: &str, fix: &str) -> ! {
     eprintln!("Why: {why}");
     eprintln!("Fix: {fix}");
     std::process::exit(2);
+}
+
+/// Write one output record, newline- or NUL-terminated.
+fn emit(record: &str, null: bool) {
+    if null {
+        print!("{record}\0");
+    } else {
+        println!("{record}");
+    }
 }
 
 fn take_value(args: &[String], index: &mut usize, flag: &str) -> String {
@@ -175,6 +186,7 @@ fn parse_args() -> Options {
             "-l" | "--files-with-matches" => opts.files_only = true,
             "-L" | "--files-without-match" => opts.files_without_match = true,
             "-q" | "--quiet" => opts.quiet = true,
+            "-0" | "--null" => opts.null = true,
             "--stats" => opts.stats = true,
             "--max-count" => {
                 let value = take_value(&args, &mut i, arg);
@@ -470,7 +482,13 @@ fn line_col(text: &str, byte_offset: usize) -> (usize, usize) {
     (line, column)
 }
 
-fn print_whole_text(source: &Source, matches: &[Match], show_path: bool, line_number: bool) {
+fn print_whole_text(
+    source: &Source,
+    matches: &[Match],
+    show_path: bool,
+    line_number: bool,
+    null: bool,
+) {
     for m in matches {
         let (line, _) = line_col(&source.text, m.start);
         let mut prefix = String::new();
@@ -482,7 +500,7 @@ fn print_whole_text(source: &Source, matches: &[Match], show_path: bool, line_nu
             prefix.push_str(&line.to_string());
             prefix.push(':');
         }
-        println!("{prefix}{}", &source.text[m.start..m.end]);
+        emit(&format!("{prefix}{}", &source.text[m.start..m.end]), null);
     }
 }
 
@@ -499,7 +517,10 @@ fn print_only_line(source: &Source, per_line: &[Vec<Match>], opts: &Options, sho
                 prefix.push_str(&(index + 1).to_string());
                 prefix.push(':');
             }
-            println!("{prefix}{}", &source.lines[index][m.start..m.end]);
+            emit(
+                &format!("{prefix}{}", &source.lines[index][m.start..m.end]),
+                opts.null,
+            );
         }
     }
 }
@@ -516,7 +537,10 @@ fn print_only_whole(source: &Source, matches: &[Match], opts: &Options, show_pat
             prefix.push_str(&line.to_string());
             prefix.push(':');
         }
-        println!("{prefix}{}", &source.text[m.start..m.end]);
+        emit(
+            &format!("{prefix}{}", &source.text[m.start..m.end]),
+            opts.null,
+        );
     }
 }
 
@@ -557,14 +581,17 @@ fn add_stats(regexes: &[Regex], source: &Source, whole_file: bool, stats: &mut S
     }
 }
 
-fn print_stats(stats: &Stats) {
-    println!("sources searched: {}", stats.sources);
-    println!("sources with matches: {}", stats.sources_with_matches);
-    println!("matching lines: {}", stats.matching_lines);
-    println!("matches: {}", stats.matches);
+fn print_stats(stats: &Stats, null: bool) {
+    emit(&format!("sources searched: {}", stats.sources), null);
+    emit(
+        &format!("sources with matches: {}", stats.sources_with_matches),
+        null,
+    );
+    emit(&format!("matching lines: {}", stats.matching_lines), null);
+    emit(&format!("matches: {}", stats.matches), null);
 }
 
-fn print_whole_json(source: &Source, matches: &[Match]) {
+fn print_whole_json(source: &Source, matches: &[Match], null: bool) {
     let path = if source.stdin {
         "null".to_string()
     } else {
@@ -584,12 +611,15 @@ fn print_whole_json(source: &Source, matches: &[Match]) {
                 None => "null".to_string(),
             })
             .collect();
-        println!(
-            "{{\"path\":{path},\"line\":{line},\"column\":{column},\"end_line\":{end_line},\
-             \"text\":\"{matched}\",\"match\":\"{matched}\",\"start\":{},\"end\":{},\"groups\":[{}]}}",
-            m.start,
-            m.end,
-            groups.join(",")
+        emit(
+            &format!(
+                "{{\"path\":{path},\"line\":{line},\"column\":{column},\"end_line\":{end_line},\
+                 \"text\":\"{matched}\",\"match\":\"{matched}\",\"start\":{},\"end\":{},\"groups\":[{}]}}",
+                m.start,
+                m.end,
+                groups.join(",")
+            ),
+            null,
         );
     }
 }
@@ -614,7 +644,7 @@ fn print_normal(
         let end = (idx + opts.after + 1).min(source.lines.len());
         if is_context {
             if !first_block && start > previous_end {
-                println!("--");
+                emit("--", opts.null);
             }
             first_block = false;
             for line_idx in start..end {
@@ -629,17 +659,23 @@ fn print_normal(
                     p.push(sep);
                 }
                 let matched = if line_idx == idx { hit.as_ref() } else { None };
-                println!(
-                    "{p}{}",
-                    render_line(&source.lines[line_idx], matched, color)
+                emit(
+                    &format!(
+                        "{p}{}",
+                        render_line(&source.lines[line_idx], matched, color)
+                    ),
+                    opts.null,
                 );
             }
             previous_end = end;
         } else {
             let p = prefix(source, opts, show_path, idx + 1, false);
-            println!(
-                "{p}{}",
-                render_line(&source.lines[idx], hit.as_ref(), color)
+            emit(
+                &format!(
+                    "{p}{}",
+                    render_line(&source.lines[idx], hit.as_ref(), color)
+                ),
+                opts.null,
             );
         }
     }
@@ -665,7 +701,7 @@ fn json_escape(text: &str) -> String {
 
 /// Emit one JSON object per matching line. Every object has the same keys so
 /// downstream tools can parse a stream without special cases.
-fn print_json(source: &Source, matches: &[Option<Match>], selected: &[bool]) {
+fn print_json(source: &Source, matches: &[Option<Match>], selected: &[bool], null: bool) {
     let path = if source.stdin {
         "null".to_string()
     } else {
@@ -690,17 +726,23 @@ fn print_json(source: &Source, matches: &[Option<Match>], selected: &[bool]) {
                         None => "null".to_string(),
                     })
                     .collect();
-                println!(
-                    "{{\"path\":{path},\"line\":{line},\"text\":\"{text}\",\
-                     \"match\":\"{matched}\",\"start\":{},\"end\":{},\"groups\":[{}]}}",
-                    m.start,
-                    m.end,
-                    groups.join(",")
+                emit(
+                    &format!(
+                        "{{\"path\":{path},\"line\":{line},\"text\":\"{text}\",\
+                         \"match\":\"{matched}\",\"start\":{},\"end\":{},\"groups\":[{}]}}",
+                        m.start,
+                        m.end,
+                        groups.join(",")
+                    ),
+                    null,
                 );
             }
-            None => println!(
-                "{{\"path\":{path},\"line\":{line},\"text\":\"{text}\",\
-                 \"match\":null,\"start\":null,\"end\":null,\"groups\":null}}"
+            None => emit(
+                &format!(
+                    "{{\"path\":{path},\"line\":{line},\"text\":\"{text}\",\
+                     \"match\":null,\"start\":null,\"end\":null,\"groups\":null}}"
+                ),
+                null,
             ),
         }
     }
@@ -736,6 +778,13 @@ fn main() {
             "--json cannot be combined with count, files-with-matches, quiet, color or context",
             "those modes have their own output formats and would make the JSON stream ambiguous",
             "run --json alone with a pattern and optional paths",
+        );
+    }
+    if opts.null && (opts.before > 0 || opts.after > 0) {
+        fail(
+            "--null cannot be combined with context lines",
+            "context blocks are multi-line and have no unambiguous NUL-terminated form",
+            "use --null without -A, -B or -C",
         );
     }
     if opts.no_filename && (opts.json || opts.files_only || opts.files_without_match) {
@@ -897,7 +946,7 @@ fn main() {
                     .any(|line| find_best_from(&regexes, line, 0).is_some())
             };
             if !has_match {
-                println!("{}", source.name);
+                emit(&source.name, opts.null);
                 any_match = true;
             }
             continue;
@@ -914,9 +963,9 @@ fn main() {
             if opts.only_matching {
                 print_only_whole(source, &matches, &opts, show_path);
             } else if opts.json {
-                print_whole_json(source, &matches);
+                print_whole_json(source, &matches, opts.null);
             } else {
-                print_whole_text(source, &matches, show_path, opts.line_number);
+                print_whole_text(source, &matches, show_path, opts.line_number, opts.null);
             }
             continue;
         }
@@ -972,20 +1021,20 @@ fn main() {
         }
         if opts.files_only {
             if matched_lines > 0 {
-                println!("{}", source.name);
+                emit(&source.name, opts.null);
             }
             continue;
         }
         if opts.count {
             if show_path {
-                println!("{}:{matched_lines}", source.name);
+                emit(&format!("{}:{matched_lines}", source.name), opts.null);
             } else {
-                println!("{matched_lines}");
+                emit(&matched_lines.to_string(), opts.null);
             }
             continue;
         }
         if opts.json {
-            print_json(source, &hits, &selected);
+            print_json(source, &hits, &selected, opts.null);
         } else {
             print_normal(source, &hits, &selected, &opts, show_path, use_color);
         }
@@ -993,7 +1042,10 @@ fn main() {
 
     if opts.stats {
         any_match = stats.matches > 0;
-        print_stats(&stats);
+        print_stats(&stats, opts.null);
     }
+    // NUL-terminated records contain no newline, so an explicit flush is
+    // needed before bypassing destructors with process::exit.
+    let _ = std::io::stdout().flush();
     std::process::exit(if any_match { 0 } else { 1 });
 }

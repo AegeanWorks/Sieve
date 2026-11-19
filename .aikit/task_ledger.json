@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-no-filename-2026",
+    "task_id": "sieve-null-output-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795090460.305217,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795091086.2403064,
     "owner": "opencode:sieve",
-    "lease_until": 1795097660.305217,
+    "lease_until": 1795098286.2403064,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -15,51 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795090489.3128457,
-    "completed_head": "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
-    "completed_tree": "dc1a5565a0fd8e7b368edd250b8719718d89fd66"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-max-count-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] --max-count complete; 55 tests green, clippy/fmt clean, per-mode limits and per-source reset verified, 5/5 gates passed",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795088543.618547,
-      "timestamp_str": "2026-11-19 14:42:23",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-max-count-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-max-count-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795088569.4640863,
-      "timestamp_str": "2026-11-19 14:42:49",
-      "agent": "opencode:sieve",
-      "head": "e414a5ff4006c380d0ac0cf4db4bda3f8043cf17",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "sieve-files-without-2026",
       "phase": "phase 2",
@@ -439,6 +397,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-null-output-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add -0/--null NUL-terminated records for text, -o, -l, -L, -c, --json and --stats; explicit stdout flush, rejects context flags, 2 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795091058.423827,
+      "timestamp_str": "2026-11-19 15:24:18",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "Newline-delimited output cannot represent filenames with newlines and is unsafe to pipe into xargs.",
+        "benefits": "One flag makes every output mode pipeline-safe with no dependencies; deterministic record boundaries.",
+        "risks": "contract: every record must end with exactly one NUL and no newline; dependency: none; concurrency: none; state: process::exit bypasses destructors so stdout needs an explicit flush.",
+        "mitigation": "raw-byte assertions in Python and NUL-split CLI tests across all record-producing modes, conflict test, full gates."
+      },
+      "plan_digest": "37e465c1b0ff146b58c7683e4a85350e132645644f20fe3f6ce5027a5f4d43e0",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-null-output-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] -0 complete; 69 tests green, clippy/fmt clean, raw-byte checks for all record modes and context conflict verified, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795091086.2403064,
+      "timestamp_str": "2026-11-19 15:24:46",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

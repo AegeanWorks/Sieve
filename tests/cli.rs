@@ -644,6 +644,40 @@ fn no_filename_rejects_name_reporting_modes() {
 }
 
 #[test]
+fn null_terminates_output_records() {
+    let (code, out, _) = run(&["-0", "error"], Some("error one\nerror two\n"));
+    assert_eq!(code, 0);
+    assert_eq!(out, "1:error one\x002:error two\x00");
+
+    let (_, out, _) = run(&["-0", "-o", "--no-line-number", r"\d+"], Some("a12b3\n"));
+    assert_eq!(out, "12\x003\x00");
+
+    let (_, out, _) = run(&["-0", "--json", "error"], Some("error one\n"));
+    assert!(out.ends_with('\0'));
+    assert!(out.contains("\"match\":\"error\""));
+
+    let (_, out, _) = run(&["-0", "--stats", "error"], Some("error one\n"));
+    assert_eq!(out.matches('\0').count(), 4);
+}
+
+#[test]
+fn null_terminates_name_lists_and_rejects_context() {
+    let dir = TempDir::new("null");
+    let hit = dir.write("a.txt", "error here\n");
+    let miss = dir.write("b.txt", "all good\n");
+
+    let (_, out, _) = run(&["-0", "-l", "error", &hit, &miss], None);
+    assert_eq!(out, format!("{hit}\0"));
+
+    let (_, out, _) = run(&["-0", "-L", "error", &hit, &miss], None);
+    assert_eq!(out, format!("{miss}\0"));
+
+    let (code, _, err) = run(&["-0", "-C", "1", "error"], Some("before\nerror\nafter\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("--null cannot be combined with context lines"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

@@ -88,6 +88,7 @@ entries and binary files.
 | `-l, --files-with-matches` | list sources with at least one match |
 | `-L, --files-without-match` | list sources with no matches |
 | `-q, --quiet` | no output; exit 0 on a match |
+| `-0, --null` | terminate each output record with a NUL byte |
 | `--stats` | print aggregate counts instead of matches |
 | `--max-count N` | report at most N results per source |
 | `-F, --fixed-strings` | treat the pattern as a literal string |
@@ -164,6 +165,15 @@ When several sources are searched, path prefixes are shown by default;
 pipelines. It cannot be combined with `--json`, `-l` or `-L`, which report names
 by definition.
 
+`-0` replaces the newline after every output record with a NUL byte, including
+text, `-o`, `-l`, `-L`, `-c`, `--json` and `--stats` records. This makes output
+safe for `xargs -0` and filenames with whitespace. Context flags (`-A`, `-B`,
+`-C`) are rejected because a context block has no unambiguous NUL form.
+
+```bash
+sieve -0 -l 'TODO' src/ | xargs -0 -r editor
+```
+
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
 
@@ -221,6 +231,7 @@ sieve -L 'error' logs/*.log                           # clean log files only
 sieve --color=always 'error' app.log | less -R         # keep colour through a pipe
 sieve -w 'TODO' src/                                   # whole-word TODO only
 sieve --no-filename -o --no-line-number 'error' logs/  # just the matched text
+sieve -0 -l 'TODO' src/ | xargs -0 -r rm             # safe filename pipeline
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 
