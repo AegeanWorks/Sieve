@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-max-filesize-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795091466.6491528,
     "owner": "opencode:sieve",
     "lease_until": 1795098666.6491528,
@@ -15,33 +15,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795091492.4695237,
+    "completed_head": "09a7c193feac04d695bb1c2dfec298a75d9d8180",
+    "completed_tree": "83d20672449bb446ca5264b65f2a38babb29d347"
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-absolute-anchors-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add absolute anchors \\A and \\z that ignore multiline mode; parser rejects them inside classes, library and CLI golden tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795089034.830677,
-      "timestamp_str": "2026-11-19 14:50:34",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "^ and $ become line anchors under -m, leaving no way to require the true buffer start or end in whole-file searches.",
-        "benefits": "Precise absolute positioning in -U mode with no new flags; matches compile to the existing zero-width Assert instruction.",
-        "risks": "contract: \\A/\\z must stay absolute under every flag combination; dependency: none; concurrency: none; state: trailing newline must not satisfy \\z.",
-        "mitigation": "library tests across multiline flags and whole-buffer text, CLI tests distinguishing \\A from ^ under -U -m, rejected class usage, full gates."
-      },
-      "plan_digest": "b78abcaa981c03d2ce8efc344cef662db5801b1d113ae32152d317f518ac8434",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-absolute-anchors-2026",
       "phase": "phase 4",
@@ -443,6 +422,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-max-filesize-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-max-filesize-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795091492.5463574,
+      "timestamp_str": "2026-11-19 15:31:32",
+      "agent": "opencode:sieve",
+      "head": "09a7c193feac04d695bb1c2dfec298a75d9d8180",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
