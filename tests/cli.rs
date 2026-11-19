@@ -310,6 +310,46 @@ fn pattern_file_errors_are_explicit() {
 }
 
 #[test]
+fn only_matching_prints_each_match() {
+    let (code, out, _) = run(&["-o", r"\d+"], Some("a12b3\n"));
+    assert_eq!(code, 0);
+    assert_eq!(out, "1:12\n1:3\n");
+
+    let (_, out, _) = run(&["-o", "--no-line-number", r"\d+"], Some("a12b3\n"));
+    assert_eq!(out, "12\n3\n");
+}
+
+#[test]
+fn only_matching_works_with_patterns_and_paths() {
+    let (_, out, _) = run(&["-o", "-e", "cat", "-e", "dog"], Some("a dog and a cat\n"));
+    assert_eq!(out, "1:dog\n1:cat\n");
+
+    let (_, out, _) = run(&["-o", "-U", r"a\nb"], Some("x\na\nb\n"));
+    assert_eq!(out, "2:a\nb\n");
+
+    let dir = TempDir::new("only");
+    let first = dir.write("a.txt", "dog\n");
+    let second = dir.write("b.txt", "cat\n");
+    let (_, out, _) = run(&["-o", "-e", "cat", "-e", "dog", &first, &second], None);
+    assert!(out.contains(&format!("{first}:1:dog")));
+    assert!(out.contains(&format!("{second}:1:cat")));
+}
+
+#[test]
+fn only_matching_rejects_conflicting_modes() {
+    for args in [
+        vec!["-o", "-v", "x"],
+        vec!["-o", "-c", "x"],
+        vec!["-o", "--json", "x"],
+    ] {
+        let (code, _, err) = run(&args, Some("x\n"));
+        assert_eq!(code, 2);
+        assert!(err.contains("Why:"));
+        assert!(err.contains("Fix:"));
+    }
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

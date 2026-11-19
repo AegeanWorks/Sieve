@@ -28,6 +28,7 @@ OPTIONS:
     -n, --line-number          show line numbers (default)
         --no-line-number       hide line numbers
     -v, --invert-match         show lines that do not match
+    -o, --only-matching        print only the matched text, one match per line
     -c, --count                print a match count per source
     -l, --files-with-matches   print only the names of matching sources
     -q, --quiet                no output; exit 0 on a match, 1 otherwise
@@ -65,6 +66,7 @@ struct Options {
     dot_all: bool,
     line_number: bool,
     invert: bool,
+    only_matching: bool,
     count: bool,
     files_only: bool,
     quiet: bool,
@@ -134,6 +136,7 @@ fn parse_args() -> Options {
             "-n" | "--line-number" => opts.line_number = true,
             "--no-line-number" => opts.line_number = false,
             "-v" | "--invert-match" => opts.invert = true,
+            "-o" | "--only-matching" => opts.only_matching = true,
             "-c" | "--count" => opts.count = true,
             "-l" | "--files-with-matches" => opts.files_only = true,
             "-q" | "--quiet" => opts.quiet = true,
@@ -428,6 +431,40 @@ fn print_whole_text(source: &Source, matches: &[Match], show_path: bool, line_nu
     }
 }
 
+/// grep-style `-o`: print every match, one per line, with optional prefixes.
+fn print_only_line(source: &Source, per_line: &[Vec<Match>], opts: &Options, show_path: bool) {
+    for (index, matches) in per_line.iter().enumerate() {
+        for m in matches {
+            let mut prefix = String::new();
+            if show_path {
+                prefix.push_str(&source.name);
+                prefix.push(':');
+            }
+            if opts.line_number {
+                prefix.push_str(&(index + 1).to_string());
+                prefix.push(':');
+            }
+            println!("{prefix}{}", &source.lines[index][m.start..m.end]);
+        }
+    }
+}
+
+fn print_only_whole(source: &Source, matches: &[Match], opts: &Options, show_path: bool) {
+    for m in matches {
+        let (line, _) = line_col(&source.text, m.start);
+        let mut prefix = String::new();
+        if show_path {
+            prefix.push_str(&source.name);
+            prefix.push(':');
+        }
+        if opts.line_number {
+            prefix.push_str(&line.to_string());
+            prefix.push(':');
+        }
+        println!("{prefix}{}", &source.text[m.start..m.end]);
+    }
+}
+
 fn print_whole_json(source: &Source, matches: &[Match]) {
     let path = if source.stdin {
         "null".to_string()
@@ -591,6 +628,22 @@ fn main() {
             "run --json alone with a pattern and optional paths",
         );
     }
+    if opts.only_matching
+        && (opts.invert
+            || opts.count
+            || opts.files_only
+            || opts.quiet
+            || opts.color
+            || opts.json
+            || opts.before > 0
+            || opts.after > 0)
+    {
+        fail(
+            "--only-matching cannot be combined with invert, count, files, quiet, colour, JSON or context",
+            "those modes describe lines or a different output format, not individual matches",
+            "use -o with a pattern, optional flags (-i, -F, -m, -s, -U) and paths",
+        );
+    }
     let mut raw_patterns = opts.patterns.clone();
     for path in &opts.pattern_files {
         raw_patterns.extend(read_pattern_file(path));
@@ -646,11 +699,26 @@ fn main() {
             if !matches.is_empty() {
                 any_match = true;
             }
-            if opts.json {
+            if opts.only_matching {
+                print_only_whole(source, &matches, &opts, show_path);
+            } else if opts.json {
                 print_whole_json(source, &matches);
             } else {
                 print_whole_text(source, &matches, show_path, opts.line_number);
             }
+            continue;
+        }
+
+        if opts.only_matching {
+            let per_line: Vec<Vec<Match>> = source
+                .lines
+                .iter()
+                .map(|line| collect_matches(&regexes, line))
+                .collect();
+            if per_line.iter().any(|matches| !matches.is_empty()) {
+                any_match = true;
+            }
+            print_only_line(source, &per_line, &opts, show_path);
             continue;
         }
 

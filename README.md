@@ -81,6 +81,7 @@ entries and binary files.
 | `-U, --multiline-search` | search each source as one buffer, so matches can span lines |
 | `-n, --line-number` | show line numbers (default); `--no-line-number` hides them |
 | `-v, --invert-match` | show non-matching lines |
+| `-o, --only-matching` | print every match, one per line, instead of the source line |
 | `-c, --count` | count matching lines per source |
 | `-l, --files-with-matches` | list sources with at least one match |
 | `-q, --quiet` | no output; exit 0 on a match |
@@ -109,6 +110,11 @@ pattern file alone is an error; a missing file exits `2` with `Why:`/`Fix:`.
 sieve -f patterns.txt -i logs/*.log
 sieve -e 'fatal' -f patterns/extra.txt -f patterns/legacy.txt app.log
 ```
+
+`-o` prints one line per match rather than per matching source line, which is
+useful for extracting fields (`sieve -o '\d{4}-\d{2}-\d{2}' app.log`). It works
+with `-e`, `-f`, `-U` and line numbers, and cannot be combined with `-v`, `-c`,
+`-l`, `-q`, `--color`, `--json` or context flags.
 
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
@@ -154,6 +160,7 @@ git status --short | sieve -F '?? '           # fixed-string search on a pipe
 sieve --json '(\w+)@(\w+\.\w+)' contacts.txt | jq -r '.groups[0]'
 sieve -U 'error:.*\n\s+at ' crash.log                 # match across two lines
 sieve -e 'error' -e 'panic' -e 'FATAL' app.log        # three patterns, OR-ed
+sieve -o '(\w+)@\w+\.\w+' contacts.txt                # extract one match per line
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 
