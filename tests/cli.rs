@@ -569,6 +569,11 @@ fn word_regexp_matches_whole_words_only() {
     );
     assert_eq!(out, "cat\ndog\n");
 
+    let patterns = TempDir::new("word-pattern");
+    let file = patterns.write("patterns.txt", "cat\n");
+    let (_, out, _) = run(&["-o", "--no-line-number", "-w", "-f", &file], Some("cat scatter cat\n"));
+    assert_eq!(out, "cat\ncat\n");
+
     let (_, out, _) = run(
         &["-o", "--no-line-number", "-w", "-U", "cat"],
         Some("cat\nscatter\n"),
