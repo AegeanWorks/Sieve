@@ -1,6 +1,10 @@
 # Sieve
 
-[![Built with AIKit](https://img.shields.io/badge/built%20with-AIKit-6f42c1)](https://github.com/AegeanWorks/AIKit)
+<!-- aegean:media:start -->
+<p align="center"><img src="assets/social-preview.svg" alt="Sieve social preview" width="100%"></p>
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-AL--1.1-2f9e44" alt="License"></a> <a href="https://github.com/AegeanWorks/AIKit"><img src="https://img.shields.io/badge/AIKit-integrated-6f42c1" alt="AIKit Integrated"></a></p>
+<!-- aegean:media:end -->
+
 
 Sieve is a zero-dependency, deterministic regular-expression engine and ripgrep-like CLI written in Rust, with inspectable matching, a small pattern language and no network calls.
 
@@ -308,6 +312,7 @@ generation counter, so a long search does not allocate twice per character.
 ```text
 sieve/
 ├── .gitattributes            <- LF line endings on every platform
+├── assets/                   <- locally generated logo and social preview
 ├── .gitignore                <- transient AIKit state and target/ excluded
 ├── Cargo.lock                <- pinned dependency graph (only this crate)
 ├── Cargo.toml                <- zero dependencies, lib + bin
@@ -348,6 +353,12 @@ the doctest. The suite includes:
   `re.ASCII` (783 randomized patterns/inputs across two fuzz passes, all
   agreeing on the leftmost match), covering counted repeats, alternation
   priority, nested quantifiers, Unicode byte offsets and ASCII word boundaries.
+
+<!-- aegean:brand-assets:start -->
+## 🎨 Brand Assets
+
+> **Locally generated brand assets.** The banner and logo are deterministic local fallback artwork (no image model or network was used). They are illustrative and may not literally depict every feature or the full project scope.
+<!-- aegean:brand-assets:end -->
 
 ## 📜 License
 

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "name": "sieve",
+  "repo": "Sieve",
+  "has_ui": false,
+  "ui_kind": "library",
+  "palette": [
+    "#12070d",
+    "#301213",
+    "#f566a4",
+    "#f5d68e"
+  ],
+  "motif": "pulse",
+  "layout": "editorial",
+  "assets": {
+    "logo": {
+      "path": "assets/logo.svg",
+      "status": "approved",
+      "commit": "",
+      "generated_at": "2026-11-19T21:38:44",
+      "review": {
+        "status": "approved",
+        "reviewer": "agent:opencode",
+        "method": "structural",
+        "notes": "Local fallback SVG has the correct project title and AegeanWorks identity; valid markup.",
+        "score": null,
+        "reviewed_at": "2026-11-19T21:39:52"
+      }
+    },
+    "social_preview": {
+      "path": "assets/social-preview.svg",
+      "status": "approved",
+      "commit": "",
+      "generated_at": "2026-11-19T21:38:44",
+      "review": {
+        "status": "approved",
+        "reviewer": "agent:opencode",
+        "method": "structural",
+        "notes": "Local fallback 1280x640 preview uses the project description and identity; valid markup.",
+        "score": null,
+        "reviewed_at": "2026-11-19T21:39:53"
+      }
+    }
+  },
+  "screenshots": []
+}
