@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "name": "sieve",
+  "test_command": "cargo test",
+  "topics": [
+    "aikit",
+    "aikit-integrated",
+    "source-available",
+    "aegean-license",
+    "commercial-license",
+    "rust",
+    "regex",
+    "cli",
+    "text-search",
+    "local-first",
+    "zero-dependency"
+  ],
+  "gates": {},
+  "ui_required": false,
+  "map_coverage": "skip",
+  "review_required": false,
+  "mechanics_required": false,
+  "test_budget_ms": null,
+  "python_min": null,
+  "scratch_paths": [],
+  "gate_outputs": [],
+  "created": "2026-11-19"
+}
