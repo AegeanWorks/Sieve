@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-json-output-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795085941.2451365,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
@@ -14,7 +14,10 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795085972.535472,
+    "completed_head": "5b7125443b40f6a72c5aa7d5ee7bc7b7592b9859",
+    "completed_tree": "03956a7e730037404e4529d53a45db4dc9a3a4ec"
   },
   "checkpoints": [
     {
@@ -361,6 +364,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-json-output-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-json-output-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795085972.6086009,
+      "timestamp_str": "2026-11-19 13:59:32",
+      "agent": "opencode:sieve",
+      "head": "5b7125443b40f6a72c5aa7d5ee7bc7b7592b9859",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
