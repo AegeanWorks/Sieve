@@ -86,56 +86,6 @@
     },
     {
       "task_id": "reforge:run-1",
-      "phase": "reforge stage 1",
-      "phase_num": 3,
-      "description": "Reforge stage 1: window 3, 3 commit(s), 3 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit 6c8b62f verified-but-unpushed (review=1)",
-      "files_affected": [
-        "src/main.rs"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795105378.6590278,
-      "timestamp_str": "2026-11-19 19:22:58",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 2",
-      "phase_num": 3,
-      "description": "Reforge stage 2: window 6, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795105472.7043202,
-      "timestamp_str": "2026-11-19 19:24:32",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 2",
-      "phase_num": 3,
-      "description": "Reforge stage 2: stage 2 host review reviewed; run active; coverage 25/25",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795105638.0083644,
-      "timestamp_str": "2026-11-19 19:27:18",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 2",
-      "phase_num": 3,
-      "description": "Reforge stage 2: stage 2 host review reviewed; run active; coverage 25/25",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795105691.5925844,
-      "timestamp_str": "2026-11-19 19:28:11",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
       "phase": "reforge stage 2",
       "phase_num": 3,
       "description": "Reforge stage 2: window 6, 3 commit(s), 3 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit a166165 verified-but-unpushed (improvement=1)",
@@ -293,6 +243,56 @@
       "status": "in_progress",
       "timestamp": 1795106666.3410332,
       "timestamp_str": "2026-11-19 19:44:26",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 7",
+      "phase_num": 3,
+      "description": "Reforge stage 7: window 21, 3 commit(s), 4 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106723.7132401,
+      "timestamp_str": "2026-11-19 19:45:23",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 7",
+      "phase_num": 3,
+      "description": "Reforge stage 7: stage 7 host review reviewed; run active; coverage 5/5",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106803.3047297,
+      "timestamp_str": "2026-11-19 19:46:43",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 7",
+      "phase_num": 3,
+      "description": "Reforge stage 7: stage 7 host review reviewed; run active; coverage 5/5",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106843.8770504,
+      "timestamp_str": "2026-11-19 19:47:23",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 7",
+      "phase_num": 3,
+      "description": "Reforge stage 7: window 21, 3 commit(s), 4 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit f8cb155 verified-but-unpushed (improvement=1)",
+      "files_affected": [
+        "examples/basic.rs"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795106843.8999958,
+      "timestamp_str": "2026-11-19 19:47:23",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
     }
