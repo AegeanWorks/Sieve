@@ -32,6 +32,7 @@ OPTIONS:
     -o, --only-matching        print only the matched text, one match per line
     -c, --count                print a match count per source
     -l, --files-with-matches   print only the names of matching sources
+    -L, --files-without-match  print only the names of sources with no matches
     -q, --quiet                no output; exit 0 on a match, 1 otherwise
         --stats                print aggregate counts instead of matches
         --max-count N          report at most N results per source
@@ -74,6 +75,7 @@ struct Options {
     max_count: Option<usize>,
     count: bool,
     files_only: bool,
+    files_without_match: bool,
     quiet: bool,
     fixed: bool,
     line_regexp: bool,
@@ -144,6 +146,7 @@ fn parse_args() -> Options {
             "-o" | "--only-matching" => opts.only_matching = true,
             "-c" | "--count" => opts.count = true,
             "-l" | "--files-with-matches" => opts.files_only = true,
+            "-L" | "--files-without-match" => opts.files_without_match = true,
             "-q" | "--quiet" => opts.quiet = true,
             "--stats" => opts.stats = true,
             "--max-count" => {
@@ -686,6 +689,25 @@ fn main() {
             "run --json alone with a pattern and optional paths",
         );
     }
+    if opts.files_without_match
+        && (opts.files_only
+            || opts.invert
+            || opts.count
+            || opts.quiet
+            || opts.color
+            || opts.json
+            || opts.only_matching
+            || opts.stats
+            || opts.max_count.is_some()
+            || opts.before > 0
+            || opts.after > 0)
+    {
+        fail(
+            "--files-without-match cannot be combined with other output modes",
+            "listing non-matching sources has its own output format",
+            "use -L with a pattern and paths (optionally -i, -F, -m, -s, -U)",
+        );
+    }
     if let Some(limit) = opts.max_count {
         if limit == 0 {
             fail(
@@ -791,6 +813,21 @@ fn main() {
     for source in &sources {
         if opts.stats {
             add_stats(&regexes, source, opts.whole_file, &mut stats);
+            continue;
+        }
+        if opts.files_without_match {
+            let has_match = if opts.whole_file {
+                !collect_matches(&regexes, &source.text).is_empty()
+            } else {
+                source
+                    .lines
+                    .iter()
+                    .any(|line| find_best_from(&regexes, line, 0).is_some())
+            };
+            if !has_match {
+                println!("{}", source.name);
+                any_match = true;
+            }
             continue;
         }
 

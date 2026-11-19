@@ -84,6 +84,7 @@ entries and binary files.
 | `-o, --only-matching` | print every match, one per line, instead of the source line |
 | `-c, --count` | count matching lines per source |
 | `-l, --files-with-matches` | list sources with at least one match |
+| `-L, --files-without-match` | list sources with no matches |
 | `-q, --quiet` | no output; exit 0 on a match |
 | `--stats` | print aggregate counts instead of matches |
 | `--max-count N` | report at most N results per source |
@@ -139,6 +140,11 @@ printed lines in `-v` mode. The budget resets for each file (stdin counts as
 one source). `N` must be at least 1; `--max-count` cannot be combined with
 `--stats`.
 
+`-L` prints the names of sources with **no** matches, one per line (stdin is
+reported as `(standard input)`). Exit status is `0` when at least one source was
+listed and `1` when every source matched. It works with `-U` and cannot be
+combined with other output modes or limits.
+
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
 
@@ -186,6 +192,7 @@ sieve -e 'error' -e 'panic' -e 'FATAL' app.log        # three patterns, OR-ed
 sieve -o '(\w+)@\w+\.\w+' contacts.txt                # extract one match per line
 sieve --stats -e 'TODO' -e 'FIXME' src/                # aggregate report
 sieve -o --max-count 3 '\b[A-Z]{2,}\b' app.log         # first three matches only
+sieve -L 'error' logs/*.log                           # clean log files only
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

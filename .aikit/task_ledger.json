@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-max-count-2026",
+    "task_id": "sieve-files-without-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795088543.618547,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795088788.544942,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
     "continuations": [],
@@ -14,51 +14,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795088569.3932106,
-    "completed_head": "e414a5ff4006c380d0ac0cf4db4bda3f8043cf17",
-    "completed_tree": "56a01d4bfa104d501dfe063f0c8873073e397840"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-json-output-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] --json mode and -F backslash fix complete; 36 tests green, clippy/fmt clean, 5/5 gates passed; exact JSON golden strings and escaping verified",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795085941.2451365,
-      "timestamp_str": "2026-11-19 13:59:01",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-json-output-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-json-output-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795085972.6086009,
-      "timestamp_str": "2026-11-19 13:59:32",
-      "agent": "opencode:sieve",
-      "head": "5b7125443b40f6a72c5aa7d5ee7bc7b7592b9859",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "sieve-whole-file-2026",
       "phase": "phase 2",
@@ -437,6 +395,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-files-without-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add -L/--files-without-match listing sources with zero matches; works with -U, stdin reported as (standard input), exit 0 when any source listed, 3 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795088763.2366533,
+      "timestamp_str": "2026-11-19 14:46:03",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "The inverse of -l was missing, so finding files that lack a pattern needed external shell logic.",
+        "benefits": "A single deterministic listing of clean sources with an exit status that scripts can branch on.",
+        "risks": "contract: output is source names only and status semantics differ from other modes; dependency: none; concurrency: none; state: limits and invert must not change the decision.",
+        "mitigation": "golden assertions for mixed/all-match/stdin/whole-file cases and explicit conflict tests; full gates before commit."
+      },
+      "plan_digest": "587fb2060a6a5482805d7d58eada7178b912663d0dcb0ed6df081e085d2b09ab",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-files-without-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] -L complete; 58 tests green, clippy/fmt clean, mixed/all-match/stdin/whole-file listings verified, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795088788.544942,
+      "timestamp_str": "2026-11-19 14:46:28",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

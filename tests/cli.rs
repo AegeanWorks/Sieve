@@ -449,6 +449,49 @@ fn max_count_rejects_zero_and_stats() {
 }
 
 #[test]
+fn files_without_match_lists_only_clean_sources() {
+    let dir = TempDir::new("without");
+    let hit = dir.write("hit.txt", "has error here\n");
+    let miss = dir.write("miss.txt", "all good\n");
+
+    let (code, out, _) = run(&["-L", "error", &hit, &miss], None);
+    assert_eq!(code, 0);
+    assert_eq!(out, format!("{miss}\n"));
+
+    let (code, out, _) = run(&["-L", "error", &hit], None);
+    assert_eq!(code, 1);
+    assert!(out.is_empty());
+
+    let (code, out, _) = run(&["-L", "error"], Some("nothing here\n"));
+    assert_eq!(code, 0);
+    assert_eq!(out, "(standard input)\n");
+}
+
+#[test]
+fn files_without_match_supports_whole_file() {
+    let dir = TempDir::new("without-u");
+    let hit = dir.write("hit.txt", "has error here\n");
+    let miss = dir.write("miss.txt", "all good\n");
+    let (code, out, _) = run(&["-L", "-U", "error", &hit, &miss], None);
+    assert_eq!(code, 0);
+    assert_eq!(out, format!("{miss}\n"));
+}
+
+#[test]
+fn files_without_match_rejects_other_modes() {
+    for args in [
+        vec!["-L", "-l", "x"],
+        vec!["-L", "--json", "x"],
+        vec!["-L", "--max-count", "1", "x"],
+    ] {
+        let (code, _, err) = run(&args, Some("x\n"));
+        assert_eq!(code, 2);
+        assert!(err.contains("Why:"));
+        assert!(err.contains("Fix:"));
+    }
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);
