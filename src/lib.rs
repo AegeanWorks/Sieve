@@ -105,9 +105,26 @@ impl Regex {
 
     /// Find the leftmost match starting at or after a byte offset.
     pub fn find_from(&self, text: &str, byte_offset: usize) -> Option<Match> {
+        self.find_from_inner(text, byte_offset, false)
+    }
+
+    /// Find a non-empty match starting exactly at a byte offset.
+    ///
+    /// Iterators use this to retry a position after reporting an empty match,
+    /// so a lower-priority non-empty match at that same position is not lost.
+    pub fn find_nonempty_at(&self, text: &str, byte_offset: usize) -> Option<Match> {
+        self.find_from_inner(text, byte_offset, true)
+    }
+
+    fn find_from_inner(
+        &self,
+        text: &str,
+        byte_offset: usize,
+        require_exact_nonempty: bool,
+    ) -> Option<Match> {
         let input = Input::new(text);
         let start = input.char_index(byte_offset);
-        exec(&self.program, &input, start)
+        exec(&self.program, &input, start, require_exact_nonempty)
     }
 
     /// Iterate over non-overlapping matches, advancing correctly past empty
@@ -117,6 +134,7 @@ impl Regex {
             regex: self,
             text,
             pos: 0,
+            pending: None,
             done: false,
         }
     }
@@ -138,6 +156,8 @@ pub struct FindIter<'r, 't> {
     regex: &'r Regex,
     text: &'t str,
     pos: usize,
+    /// A non-empty match at the same position as a just-reported empty match.
+    pending: Option<Match>,
     done: bool,
 }
 
@@ -145,13 +165,22 @@ impl<'t> Iterator for FindIter<'_, 't> {
     type Item = Match;
 
     fn next(&mut self) -> Option<Self::Item> {
+        if let Some(pending) = self.pending.take() {
+            self.pos = pending.end;
+            return Some(pending);
+        }
         if self.done {
             return None;
         }
         let m = self.regex.find_from(self.text, self.pos)?;
         if m.end == m.start {
-            // Advance past one character so an empty match cannot repeat, but
-            // still allow an empty match at the next position.
+            // Retry the same position for a non-empty match, but report the
+            // empty match first, as a backtracking iterator does.
+            if let Some(longer) = self.regex.find_nonempty_at(self.text, m.start) {
+                self.pending = Some(longer);
+                self.pos = m.start;
+                return Some(m);
+            }
             let step = self
                 .text
                 .get(m.end..)

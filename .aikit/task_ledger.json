@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-reforge-2026",
+    "task_id": "sieve-empty-iteration-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795110249.4868448,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795113289.64984,
     "owner": "opencode:sieve",
-    "lease_until": 1795117449.4868448,
+    "lease_until": 1795120489.64984,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -15,36 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795110300.3486767,
-    "completed_head": "dafeb32467e8678c3ed72af2bb50d4ebf37e73df",
-    "completed_tree": "24aa0c35c5dc120285da64f86ac391666e960de9"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 14",
-      "phase_num": 3,
-      "description": "Reforge stage 14: stage 14 host review reviewed; run active; coverage 9/9",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795107618.9294405,
-      "timestamp_str": "2026-11-19 20:00:18",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 15",
-      "phase_num": 3,
-      "description": "Reforge stage 15: window 45, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795107666.9745605,
-      "timestamp_str": "2026-11-19 20:01:06",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
     {
       "task_id": "reforge:run-1",
       "phase": "reforge stage 15",
@@ -283,6 +256,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-empty-iteration-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Fix empty-match iteration: no duplicate empty matches, retry same position for non-empty match; library find_nonempty_at, ADR-003, 2 regression tests",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795113255.0335565,
+      "timestamp_str": "2026-11-19 21:34:15",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "Flag-combination differential fuzzing found empty matches emitted twice and non-empty matches at the same position skipped.",
+        "benefits": "find_iter and CLI search now match Python re.finditer semantics for patterns that can match empty.",
+        "risks": "contract: iterator order changes for empty-capable patterns; dependency: none; concurrency: none; state: pending match must be emitted before advancing.",
+        "mitigation": "golden assertions for both bugs, all three fuzz corpora re-run, full gates before commit."
+      },
+      "plan_digest": "660a12cd4002f7e7bf3fb34514e4782b632a3e0bfe8356befbf7ae54dd065dcd",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-empty-iteration-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] Empty-match iteration fixed; 73 tests green, clippy clean, 1183 differential cases agree, 5/5 gates passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795113289.64984,
+      "timestamp_str": "2026-11-19 21:34:49",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

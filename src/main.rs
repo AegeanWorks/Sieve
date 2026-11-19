@@ -340,6 +340,18 @@ fn find_best_from(regexes: &[Regex], text: &str, offset: usize) -> Option<Match>
     best
 }
 
+fn find_best_at(regexes: &[Regex], text: &str, offset: usize) -> Option<Match> {
+    let mut best: Option<Match> = None;
+    for regex in regexes {
+        if let Some(m) = regex.find_nonempty_at(text, offset) {
+            if best.as_ref().is_none_or(|old| m.start < old.start) {
+                best = Some(m);
+            }
+        }
+    }
+    best
+}
+
 /// Non-overlapping matches across all patterns, advancing past empty matches
 /// so the loop always terminates.
 fn collect_matches(regexes: &[Regex], text: &str) -> Vec<Match> {
@@ -349,9 +361,19 @@ fn collect_matches(regexes: &[Regex], text: &str) -> Vec<Match> {
         let Some(m) = find_best_from(regexes, text, pos) else {
             break;
         };
-        let end = m.end;
+        let (start, end) = (m.start, m.end);
         out.push(m);
-        if end == pos {
+        // Advance past an empty match by one character. The decision must use
+        // the match's own start, not the search offset: the first match from an
+        // offset can begin later and still be empty.
+        if end == start {
+            // A backtracking engine retries the same position for a non-empty
+            // match after reporting an empty one; do the same here.
+            if let Some(longer) = find_best_at(regexes, text, start) {
+                pos = longer.end;
+                out.push(longer);
+                continue;
+            }
             let step = text[end..].chars().next().map_or(1, |c| c.len_utf8());
             pos = end + step;
         } else {

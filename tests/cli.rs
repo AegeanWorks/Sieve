@@ -571,7 +571,10 @@ fn word_regexp_matches_whole_words_only() {
 
     let patterns = TempDir::new("word-pattern");
     let file = patterns.write("patterns.txt", "cat\n");
-    let (_, out, _) = run(&["-o", "--no-line-number", "-w", "-f", &file], Some("cat scatter cat\n"));
+    let (_, out, _) = run(
+        &["-o", "--no-line-number", "-w", "-f", &file],
+        Some("cat scatter cat\n"),
+    );
     assert_eq!(out, "cat\ncat\n");
 
     let (_, out, _) = run(
@@ -719,6 +722,28 @@ fn max_filesize_reports_invalid_values() {
     assert!(err.contains("invalid file size"));
     assert!(err.contains("Why:"));
     assert!(err.contains("Fix:"));
+}
+
+#[test]
+fn empty_matches_are_neither_duplicated_nor_skipped() {
+    let (_, out, _) = run(&["-U", "--json", "_*"], Some("c3bb\nb11ca3_a "));
+    let starts: Vec<usize> = out
+        .lines()
+        .filter_map(|line| {
+            let tail = line.split("\"start\":").nth(1)?;
+            tail.split(',').next()?.parse().ok()
+        })
+        .collect();
+    let unique: std::collections::HashSet<_> = starts.iter().copied().collect();
+    assert_eq!(starts.len(), unique.len(), "duplicate empty match emitted");
+    assert!(
+        out.contains(r#""match":"_""#),
+        "the non-empty match was skipped"
+    );
+
+    let (_, out, _) = run(&["-U", "--json", r"b*?\w*?"], Some("c 3c1213 _"));
+    assert!(out.contains(r#""start":0,"end":0"#));
+    assert!(out.contains(r#""match":"c","start":0,"end":1"#));
 }
 
 #[test]

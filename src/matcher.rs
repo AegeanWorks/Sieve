@@ -226,7 +226,12 @@ fn better(a_start: usize, a_path: &[u8], b: &Best) -> bool {
 /// once no still-runnable thread outranks it. A thread's priority is its
 /// branch path, which is stable across positions, so a greedy loop can keep
 /// extending a match before the exit path is accepted.
-pub fn exec(prog: &Program, input: &Input, start: usize) -> Option<Match> {
+pub fn exec(
+    prog: &Program,
+    input: &Input,
+    start: usize,
+    require_exact_nonempty: bool,
+) -> Option<Match> {
     let len = input.chars.len();
     let start = start.min(len);
     let mut current: Vec<Thread> = Vec::new();
@@ -262,6 +267,11 @@ pub fn exec(prog: &Program, input: &Input, start: usize) -> Option<Match> {
         }
 
         for (path, slots) in &matches {
+            // A caller advancing past an empty match retries that exact
+            // position for a non-empty match, as a backtracking engine does.
+            if require_exact_nonempty && (slots[0] != Some(start) || slots[0] == slots[1]) {
+                continue;
+            }
             let thread_start = slots[0].unwrap_or(usize::MAX);
             if best
                 .as_ref()
@@ -323,7 +333,7 @@ mod tests {
     fn find(pattern: &str, text: &str) -> Option<String> {
         let prog = re(pattern);
         let input = Input::new(text);
-        exec(&prog, &input, 0).map(|m| m.as_str(text).to_string())
+        exec(&prog, &input, 0, false).map(|m| m.as_str(text).to_string())
     }
 
     #[test]
@@ -344,7 +354,7 @@ mod tests {
     fn captures() {
         let prog = re("(a+)(b+)");
         let text = "xxaaabb";
-        let m = exec(&prog, &Input::new(text), 0).unwrap();
+        let m = exec(&prog, &Input::new(text), 0, false).unwrap();
         assert_eq!(m.group(1, text), Some("aaa"));
         assert_eq!(m.group(2, text), Some("bb"));
     }
@@ -355,7 +365,7 @@ mod tests {
         assert_eq!(find("é+", "xxééz"), Some("éé".into()));
         let prog = re("é");
         let input = Input::new("aé");
-        let m = exec(&prog, &input, 0).unwrap();
+        let m = exec(&prog, &input, 0, false).unwrap();
         assert_eq!((m.start, m.end), (1, 3));
     }
 

@@ -260,6 +260,11 @@ Public surface: `Regex::{new, with_flags, find, find_from, find_iter,
 captures, is_match, debug_program, group_count}`, `Match`, `FindIter`, and the
 `ast`, `parser`, `compile`, `program`, `matcher` modules for inspection.
 
+`find_iter` follows backtracking-iterator semantics: after reporting an empty
+match it retries the same position for a non-empty one before advancing, so a
+lazy pattern like `b*?\w*?` yields both the empty match and the longer match at
+that position.
+
 A runnable tour of the whole API lives in `examples/basic.rs`:
 
 ```bash

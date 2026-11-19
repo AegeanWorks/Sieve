@@ -103,6 +103,31 @@ fn absolute_anchors_ignore_multiline() {
 }
 
 #[test]
+fn empty_match_then_longer_at_same_position() {
+    // Python's finditer retries the same position for a non-empty match after
+    // an empty one; a plain "advance one char" loop drops the longer match.
+    let re = Regex::new(r"b*?\w*?").unwrap();
+    let text = "c 3c";
+    let found: Vec<(usize, usize, &str)> = re
+        .find_iter(text)
+        .map(|m| (m.start, m.end, m.as_str(text)))
+        .collect();
+    assert_eq!(
+        found,
+        vec![
+            (0, 0, ""),
+            (0, 1, "c"),
+            (1, 1, ""),
+            (2, 2, ""),
+            (2, 3, "3"),
+            (3, 3, ""),
+            (3, 4, "c"),
+            (4, 4, ""),
+        ]
+    );
+}
+
+#[test]
 fn iteration_matches_python_finditer_spans() {
     // Expected spans were produced with Python `re.finditer(..., re.ASCII)`.
     let cases: &[SpanCase<'_>] = &[
