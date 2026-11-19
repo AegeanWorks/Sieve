@@ -249,6 +249,16 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-vm-perf-2026",
+      "phase": "delivered_after",
+      "phase_num": 5,
+      "description": "Follow-on: bundled epsilon-closure arguments into ClosureCtx after clippy flagged 8/7 arguments; clippy/fmt clean, 783 differential cases still agree.",
+      "status": "completed",
+      "timestamp": 1795068783.40283,
+      "timestamp_str": "2026-11-19 09:13:03",
+      "agent": "opencode:sieve"
     }
   ]
 }
