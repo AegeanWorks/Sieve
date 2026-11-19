@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-null-output-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795091086.2403064,
     "owner": "opencode:sieve",
     "lease_until": 1795098286.2403064,
@@ -15,33 +15,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795091111.5405347,
+    "completed_head": "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
+    "completed_tree": "31d740b1debf6d38f2f686f3a41e1bc135ceec03"
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-files-without-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add -L/--files-without-match listing sources with zero matches; works with -U, stdin reported as (standard input), exit 0 when any source listed, 3 new CLI tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795088763.2366533,
-      "timestamp_str": "2026-11-19 14:46:03",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "The inverse of -l was missing, so finding files that lack a pattern needed external shell logic.",
-        "benefits": "A single deterministic listing of clean sources with an exit status that scripts can branch on.",
-        "risks": "contract: output is source names only and status semantics differ from other modes; dependency: none; concurrency: none; state: limits and invert must not change the decision.",
-        "mitigation": "golden assertions for mixed/all-match/stdin/whole-file cases and explicit conflict tests; full gates before commit."
-      },
-      "plan_digest": "587fb2060a6a5482805d7d58eada7178b912663d0dcb0ed6df081e085d2b09ab",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-files-without-2026",
       "phase": "phase 4",
@@ -443,6 +422,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-null-output-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-null-output-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795091111.604927,
+      "timestamp_str": "2026-11-19 15:25:11",
+      "agent": "opencode:sieve",
+      "head": "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
