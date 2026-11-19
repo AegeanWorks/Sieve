@@ -81,7 +81,7 @@
       ],
       "status": "completed",
       "created": "2026-11-19T19:15:19",
-      "updated": "2026-11-19T20:42:09",
+      "updated": "2026-11-19T21:53:25",
       "last_audit": {
         "run": "run-1",
         "stage": 22,
@@ -499,7 +499,7 @@
           "delivery": {
             "commit": "093700fb60152b6635dfe0e772d67e18f01e2214",
             "short": "093700f",
-            "pushed": false,
+            "pushed": true,
             "push_error": null,
             "empty": false,
             "timestamp": "2026-11-19T19:38:25"
@@ -658,7 +658,7 @@
           "delivery": {
             "commit": "1040750c3821ae029dc74c6de688c3362b2985b5",
             "short": "1040750",
-            "pushed": false,
+            "pushed": true,
             "push_error": null,
             "empty": false,
             "timestamp": "2026-11-19T19:43:03"
@@ -912,7 +912,7 @@
           "delivery": {
             "commit": "f8cb1550455d2d6b8741e9356176c697827f7ad9",
             "short": "f8cb155",
-            "pushed": false,
+            "pushed": true,
             "push_error": null,
             "empty": false,
             "timestamp": "2026-11-19T19:47:23"
