@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-absolute-anchors-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795089063.7248182,
     "owner": "opencode:sieve",
     "lease_until": 1795096263.7248182,
@@ -15,33 +15,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795089089.3589675,
+    "completed_head": "965914a64d845c584e56c918f2d5575bf5406d79",
+    "completed_tree": "a9c7b95585f8ed398152b5949e1e98ef1075d438"
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-repeatable-e-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Make -e repeatable with OR semantics: earliest match across patterns, first -e wins ties; shared flags, debug prints each program, 3 new CLI tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795087080.317845,
-      "timestamp_str": "2026-11-19 14:18:00",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "A single -e overwrote any previous one, so callers could not search for several alternatives without hand-building a pattern and renumbering capture groups.",
-        "benefits": "Multiple independent patterns compose cleanly, preserve their own capture groups, and work in line, whole-file and JSON modes.",
-        "risks": "contract: tie-breaking must be deterministic; dependency: none; concurrency: none; state: non-overlapping iteration must still terminate on empty matches.",
-        "mitigation": "golden assertions for earliest-match and first-pattern tie-break, whole-file multi-pattern iteration, and offending-pattern diagnostics; full gates before commit."
-      },
-      "plan_digest": "96e1b584442b1d3d843d68cd0d2c7739ee0501c59a269ceae101c52996de1ab5",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-repeatable-e-2026",
       "phase": "phase 4",
@@ -443,6 +422,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-absolute-anchors-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-absolute-anchors-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795089089.4238884,
+      "timestamp_str": "2026-11-19 14:51:29",
+      "agent": "opencode:sieve",
+      "head": "965914a64d845c584e56c918f2d5575bf5406d79",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
