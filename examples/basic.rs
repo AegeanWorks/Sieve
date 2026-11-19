@@ -14,14 +14,13 @@ fn main() {
 
     // 1. Compile a pattern and find the leftmost match.
     let email = Regex::new(r"(\w+)@(\w+\.\w+)").expect("valid pattern");
-    if let Some(m) = email.find(text) {
-        println!("first email: {}", m.as_str(text));
-        println!("  user:   {:?}", m.group(1, text));
-        println!("  domain: {:?}", m.group(2, text));
-        println!("  bytes:  {}..{}", m.start, m.end);
-        // Group 0 is the whole match, followed by the two parenthesised groups.
-        assert_eq!(email.group_count(), 3);
-    }
+    let m = email.find(text).expect("a match");
+    println!("first email: {}", m.as_str(text));
+    println!("  user:   {:?}", m.group(1, text));
+    println!("  domain: {:?}", m.group(2, text));
+    println!("  bytes:  {}..{}", m.start, m.end);
+    // Group 0 is the whole match, followed by the two parenthesised groups.
+    assert_eq!(email.group_count(), 3);
 
     // 2. Iterate over every non-overlapping match.
     let all: Vec<&str> = email.find_iter(text).map(|m| m.as_str(text)).collect();

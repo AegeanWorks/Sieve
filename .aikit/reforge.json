@@ -9,8 +9,8 @@
       "start": 3,
       "step": 3,
       "stop": null,
-      "stage": 6,
-      "window": 18,
+      "stage": 7,
+      "window": 21,
       "audited_commits": [
         "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
         "09a7c193feac04d695bb1c2dfec298a75d9d8180",
@@ -29,16 +29,20 @@
         "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
         "269b6a5c279395a422507ff339d2d4bd8dce4160",
         "1040750c3821ae029dc74c6de688c3362b2985b5",
-        "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+        "6a20df4cb59d604b3a492aa78a76d5d706ac3d63",
+        "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
+        "726851c208b06e3fba6f1bcef841adb0472f3b22",
+        "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf"
       ],
       "status": "active",
       "created": "2026-11-19T19:15:19",
-      "updated": "2026-11-19T19:44:26",
+      "updated": "2026-11-19T19:46:43",
       "last_audit": {
         "run": "run-1",
-        "stage": 6,
-        "window": 18,
+        "stage": 7,
+        "window": 21,
         "commits": [
+          "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
           "269b6a5c279395a422507ff339d2d4bd8dce4160",
           "1040750c3821ae029dc74c6de688c3362b2985b5",
           "0e66f51901b2d4283eb922597bbff4786f839876",
@@ -56,12 +60,14 @@
           "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
           "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
           "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
-          "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+          "6a20df4cb59d604b3a492aa78a76d5d706ac3d63",
+          "726851c208b06e3fba6f1bcef841adb0472f3b22",
+          "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf"
         ],
         "new_commits": [
-          "269b6a5c279395a422507ff339d2d4bd8dce4160",
-          "1040750c3821ae029dc74c6de688c3362b2985b5",
-          "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+          "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
+          "726851c208b06e3fba6f1bcef841adb0472f3b22",
+          "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf"
         ],
         "prior_commits": [
           "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
@@ -78,33 +84,119 @@
           "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
           "0e66f51901b2d4283eb922597bbff4786f839876",
           "093700fb60152b6635dfe0e772d67e18f01e2214",
-          "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+          "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+          "269b6a5c279395a422507ff339d2d4bd8dce4160",
+          "1040750c3821ae029dc74c6de688c3362b2985b5",
+          "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
         ],
-        "findings": [],
-        "repairs": [],
-        "counts": {},
-        "reviewed": 1,
+        "findings": [
+          {
+            "code": "review-example-swallows-missing-match",
+            "category": "improvement",
+            "severity": "low",
+            "path": "examples/basic.rs",
+            "line": 17,
+            "message": "The example's capture assertions live inside `if let Some(m)`, so a regression that stops finding the sample email makes the tour print nothing for step 1 and still exit 0. As the runnable proof of the library API it should fail loudly.",
+            "evidence": "if let Some(m) = email.find(text) {",
+            "commit": "726851c208b06e3fba6f1bcef841adb0472f3b22",
+            "hunk": "726851c208b0:examples/basic.rs#1",
+            "symbol": "",
+            "introduced": true,
+            "reproducible": false,
+            "fixable": true,
+            "interaction": "",
+            "repaired": true,
+            "source": "review",
+            "patch_old": "    if let Some(m) = email.find(text) {\n        println!(\"first email: {}\", m.as_str(text));\n        println!(\"  user:   {:?}\", m.group(1, text));\n        println!(\"  domain: {:?}\", m.group(2, text));\n        println!(\"  bytes:  {}..{}\", m.start, m.end);\n        // Group 0 is the whole match, followed by the two parenthesised groups.\n        assert_eq!(email.group_count(), 3);\n    }",
+            "patch_new": "    let m = email.find(text).expect(\"a match\");\n    println!(\"first email: {}\", m.as_str(text));\n    println!(\"  user:   {:?}\", m.group(1, text));\n    println!(\"  domain: {:?}\", m.group(2, text));\n    println!(\"  bytes:  {}..{}\", m.start, m.end);\n    // Group 0 is the whole match, followed by the two parenthesised groups.\n    assert_eq!(email.group_count(), 3);"
+          }
+        ],
+        "repairs": [
+          {
+            "code": "review-example-swallows-missing-match",
+            "path": "examples/basic.rs",
+            "line": 17,
+            "summary": "applied review suggestion: The example's capture assertions live inside `if let Some(m)`, so a regression t",
+            "test_name": "",
+            "applied": true
+          }
+        ],
+        "counts": {
+          "improvement": 1
+        },
+        "reviewed": 4,
         "review": {
           "status": "reviewed",
           "rejected": [],
           "files": [
-            "tests/cli.rs"
+            ".aikit/codebase_map.md",
+            "README.md",
+            "examples/basic.rs",
+            "src/lib.rs"
           ],
-          "packet": ".aikit/reforge.reviews/stage-run-1-6-269b6a5c2793.md",
+          "packet": ".aikit/reforge.reviews/stage-run-1-7-ccc5b7f77c38.md",
           "redacted": 0,
           "coverage": {
-            "reported": 1,
-            "total": 1,
+            "reported": 5,
+            "total": 5,
             "carried": [],
             "missing": [],
             "unknown": [],
             "invalid": []
           },
-          "findings": [],
+          "findings": [
+            {
+              "code": "review-example-swallows-missing-match",
+              "category": "improvement",
+              "severity": "low",
+              "path": "examples/basic.rs",
+              "line": 17,
+              "message": "The example's capture assertions live inside `if let Some(m)`, so a regression that stops finding the sample email makes the tour print nothing for step 1 and still exit 0. As the runnable proof of the library API it should fail loudly.",
+              "evidence": "if let Some(m) = email.find(text) {",
+              "commit": "726851c208b06e3fba6f1bcef841adb0472f3b22",
+              "hunk": "726851c208b0:examples/basic.rs#1",
+              "symbol": "",
+              "introduced": true,
+              "reproducible": false,
+              "fixable": true,
+              "interaction": "",
+              "repaired": false,
+              "source": "review",
+              "patch_old": "    if let Some(m) = email.find(text) {\n        println!(\"first email: {}\", m.as_str(text));\n        println!(\"  user:   {:?}\", m.group(1, text));\n        println!(\"  domain: {:?}\", m.group(2, text));\n        println!(\"  bytes:  {}..{}\", m.start, m.end);\n        // Group 0 is the whole match, followed by the two parenthesised groups.\n        assert_eq!(email.group_count(), 3);\n    }",
+              "patch_new": "    let m = email.find(text).expect(\"a match\");\n    println!(\"first email: {}\", m.as_str(text));\n    println!(\"  user:   {:?}\", m.group(1, text));\n    println!(\"  domain: {:?}\", m.group(2, text));\n    println!(\"  bytes:  {}..{}\", m.start, m.end);\n    // Group 0 is the whole match, followed by the two parenthesised groups.\n    assert_eq!(email.group_count(), 3);"
+            }
+          ],
           "attestations": []
         },
         "skipped": [],
-        "tests": {},
+        "tests": {
+          "command": "cargo test",
+          "code": 0,
+          "passed": true,
+          "output": "running 15 tests\ntest ast::tests::class_ranges_and_case ... ok\ntest matcher::tests::greedy_and_lazy_quantifiers ... ok\ntest parser::tests::inline_flags_are_scoped ... ok\ntest parser::tests::parses_alternation_and_groups ... ok\ntest ast::tests::negated_shorthand_inside_class ... ok\ntest matcher::tests::anchors_and_boundaries ... ok\ntest matcher::tests::empty_matches_and_utf8 ... ok\ntest parser::tests::rejects_backreferences_and_bad_classes ... ok\ntest tests::iterator_handles_empty_matches ... ok\ntest tests::span_offsets_are_bytes ... ok\ntest matcher::tests::captures ... ok\ntest compile::tests::emits_save_pair_for_groups ... ok\ntest compile::tests::all_operands_are_resolved ... ok\ntest matcher::tests::alternation_is_leftmost_first ... ok\ntest tests::counted_repeats_and_flags ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 44 tests\ntest json_output_has_stable_keys ... ok\ntest json_rejects_other_output_modes ... ok\ntest debug_prints_program ... ok\ntest files_without_match_supports_whole_file ... ok\ntest directory_walk_is_sorted_and_skips_hidden ... ok\ntest bad_pattern_reports_why_and_fix ... ok\ntest file_paths_and_files_with_matches ... ok\ntest fixed_strings_escape_backslashes ... ok\ntest invalid_color_mode_is_reported ... ok\ntest json_captures_and_escaping ... ok\ntest max_filesize_reports_invalid_values ... ok\ntest files_without_match_rejects_other_modes ... ok\ntest json_reports_file_path_and_inverted_lines ... ok\ntest max_count_rejects_zero_and_stats ... ok\ntest flags_count_invert_and_fixed_strings ... ok\ntest files_without_match_lists_only_clean_sources ... ok\ntest pathological_pattern_stays_linear ... ok\ntest max_count_applies_to_whole_file_count_and_invert ... ok\ntest only_matching_prints_each_match ... ok\ntest absolute_anchors_work_in_whole_file_mode ... ok\ntest no_filename_rejects_name_reporting_modes ... ok\ntest repeated_e_reports_the_offending_pattern ... ok\ntest color_modes_control_ansi_output ... ok\ntest null_terminates_name_lists_and_rejects_context ... ok\ntest max_count_limits_results_per_source ... ok\ntest only_matching_rejects_conflicting_modes ... ok\ntest pattern_file_errors_are_explicit ... ok\ntest max_filesize_skips_large_files_in_directory_walks ... ok\ntest only_matching_works_with_patterns_and_paths ... ok\ntest repeated_e_patterns_are_ored ... ok\ntest whole_file_json_reports_start_and_end_lines ... ok\ntest whole_file_rejects_line_only_modes ... ok\ntest stats_aggregates_across_files_and_whole_file ... ok\ntest stats_counts_matches_lines_and_sources ... ok\ntest pattern_file_patterns_are_ored ... ok\ntest pattern_file_keeps_positional_paths_and_flags ... ok\ntest stdin_search_and_exit_codes ... ok\ntest word_regexp_rejects_line_regexp ... ok\ntest null_terminates_output_records ... ok\ntest no_filename_suppresses_path_prefixes ... ok\ntest stats_rejects_other_output_modes ... ok\ntest repeated_e_works_with_paths_flags_and_debug ... ok\ntest whole_file_search_spans_lines ... ok\ntest word_regexp_matches_whole_words_only ... ok\n\ntest result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s\n\n\nrunning 10 tests\ntest absolute_anchors_ignore_multiline ... ok\ntest alternation_prefers_its_first_branch ... ok\ntest captures_follow_the_path_priority ... ok\ntest counted_repeat_keeps_leftmost_match ... ok\ntest greedy_repeats_extend_before_exiting ... ok\ntest lazy_repeats_take_the_shortest_path ... ok\ntest iteration_matches_python_finditer_spans ... ok\ntest word_boundaries_use_ascii_word_characters ... ok\ntest nested_quantifiers_and_groups ... ok\ntest cross_line_literal_sequence ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src\\lib.rs - (line 7) ... ok\ntest src\\lib.rs - (line 17) ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s\n\n   Compiling sieve v0.1.0 (.)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s\n     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)\n     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)\n     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)\n   Doc-tests sieve",
+          "tail": [
+            "test captures_follow_the_path_priority ... ok",
+            "test counted_repeat_keeps_leftmost_match ... ok",
+            "test greedy_repeats_extend_before_exiting ... ok",
+            "test lazy_repeats_take_the_shortest_path ... ok",
+            "test iteration_matches_python_finditer_spans ... ok",
+            "test word_boundaries_use_ascii_word_characters ... ok",
+            "test nested_quantifiers_and_groups ... ok",
+            "test cross_line_literal_sequence ... ok",
+            "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "running 2 tests",
+            "test src\\lib.rs - (line 7) ... ok",
+            "test src\\lib.rs - (line 17) ... ok",
+            "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s",
+            "   Compiling sieve v0.1.0 (.)",
+            "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s",
+            "     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)",
+            "     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)",
+            "     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)",
+            "     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)",
+            "   Doc-tests sieve"
+          ]
+        },
         "gates": {},
         "delivery": {
           "commit": "",
@@ -112,9 +204,10 @@
           "pushed": false,
           "push_error": null,
           "empty": true,
-          "timestamp": "2026-11-19T19:43:37"
+          "timestamp": "2026-11-19T19:45:23"
         },
-        "timestamp": "2026-11-19T19:43:37"
+        "timestamp": "2026-11-19T19:45:23",
+        "dirty_targets": []
       },
       "history": [
         {
@@ -849,13 +942,185 @@
             "timestamp": "2026-11-19T19:43:37"
           },
           "timestamp": "2026-11-19T19:43:37"
+        },
+        {
+          "run": "run-1",
+          "stage": 7,
+          "window": 21,
+          "commits": [
+            "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
+            "269b6a5c279395a422507ff339d2d4bd8dce4160",
+            "1040750c3821ae029dc74c6de688c3362b2985b5",
+            "0e66f51901b2d4283eb922597bbff4786f839876",
+            "093700fb60152b6635dfe0e772d67e18f01e2214",
+            "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
+            "48142bfe36547a0b45254d507c0423354da7b568",
+            "a16616500f9cd04082127e03e30df57dab0d60a2",
+            "e1795ca600f6f1f5304b8a5a426eb8563733f2d7",
+            "6c8b62fee4071c92c89d35db147bc9f222c3f5a9",
+            "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
+            "09a7c193feac04d695bb1c2dfec298a75d9d8180",
+            "c57cf191cfb4f4d824cfd93075776e2817e65226",
+            "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
+            "65bf84ba80ba87374d23364337f8e2cb968650c3",
+            "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
+            "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
+            "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+            "6a20df4cb59d604b3a492aa78a76d5d706ac3d63",
+            "726851c208b06e3fba6f1bcef841adb0472f3b22",
+            "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf"
+          ],
+          "new_commits": [
+            "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
+            "726851c208b06e3fba6f1bcef841adb0472f3b22",
+            "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf"
+          ],
+          "prior_commits": [
+            "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
+            "09a7c193feac04d695bb1c2dfec298a75d9d8180",
+            "c57cf191cfb4f4d824cfd93075776e2817e65226",
+            "e1795ca600f6f1f5304b8a5a426eb8563733f2d7",
+            "6c8b62fee4071c92c89d35db147bc9f222c3f5a9",
+            "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
+            "48142bfe36547a0b45254d507c0423354da7b568",
+            "a16616500f9cd04082127e03e30df57dab0d60a2",
+            "65bf84ba80ba87374d23364337f8e2cb968650c3",
+            "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
+            "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
+            "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
+            "0e66f51901b2d4283eb922597bbff4786f839876",
+            "093700fb60152b6635dfe0e772d67e18f01e2214",
+            "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+            "269b6a5c279395a422507ff339d2d4bd8dce4160",
+            "1040750c3821ae029dc74c6de688c3362b2985b5",
+            "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+          ],
+          "findings": [
+            {
+              "code": "review-example-swallows-missing-match",
+              "category": "improvement",
+              "severity": "low",
+              "path": "examples/basic.rs",
+              "line": 17,
+              "message": "The example's capture assertions live inside `if let Some(m)`, so a regression that stops finding the sample email makes the tour print nothing for step 1 and still exit 0. As the runnable proof of the library API it should fail loudly.",
+              "evidence": "if let Some(m) = email.find(text) {",
+              "commit": "726851c208b06e3fba6f1bcef841adb0472f3b22",
+              "hunk": "726851c208b0:examples/basic.rs#1",
+              "symbol": "",
+              "introduced": true,
+              "reproducible": false,
+              "fixable": true,
+              "interaction": "",
+              "repaired": true,
+              "source": "review",
+              "patch_old": "    if let Some(m) = email.find(text) {\n        println!(\"first email: {}\", m.as_str(text));\n        println!(\"  user:   {:?}\", m.group(1, text));\n        println!(\"  domain: {:?}\", m.group(2, text));\n        println!(\"  bytes:  {}..{}\", m.start, m.end);\n        // Group 0 is the whole match, followed by the two parenthesised groups.\n        assert_eq!(email.group_count(), 3);\n    }",
+              "patch_new": "    let m = email.find(text).expect(\"a match\");\n    println!(\"first email: {}\", m.as_str(text));\n    println!(\"  user:   {:?}\", m.group(1, text));\n    println!(\"  domain: {:?}\", m.group(2, text));\n    println!(\"  bytes:  {}..{}\", m.start, m.end);\n    // Group 0 is the whole match, followed by the two parenthesised groups.\n    assert_eq!(email.group_count(), 3);"
+            }
+          ],
+          "repairs": [
+            {
+              "code": "review-example-swallows-missing-match",
+              "path": "examples/basic.rs",
+              "line": 17,
+              "summary": "applied review suggestion: The example's capture assertions live inside `if let Some(m)`, so a regression t",
+              "test_name": "",
+              "applied": true
+            }
+          ],
+          "counts": {
+            "improvement": 1
+          },
+          "reviewed": 4,
+          "review": {
+            "status": "reviewed",
+            "rejected": [],
+            "files": [
+              ".aikit/codebase_map.md",
+              "README.md",
+              "examples/basic.rs",
+              "src/lib.rs"
+            ],
+            "packet": ".aikit/reforge.reviews/stage-run-1-7-ccc5b7f77c38.md",
+            "redacted": 0,
+            "coverage": {
+              "reported": 5,
+              "total": 5,
+              "carried": [],
+              "missing": [],
+              "unknown": [],
+              "invalid": []
+            },
+            "findings": [
+              {
+                "code": "review-example-swallows-missing-match",
+                "category": "improvement",
+                "severity": "low",
+                "path": "examples/basic.rs",
+                "line": 17,
+                "message": "The example's capture assertions live inside `if let Some(m)`, so a regression that stops finding the sample email makes the tour print nothing for step 1 and still exit 0. As the runnable proof of the library API it should fail loudly.",
+                "evidence": "if let Some(m) = email.find(text) {",
+                "commit": "726851c208b06e3fba6f1bcef841adb0472f3b22",
+                "hunk": "726851c208b0:examples/basic.rs#1",
+                "symbol": "",
+                "introduced": true,
+                "reproducible": false,
+                "fixable": true,
+                "interaction": "",
+                "repaired": false,
+                "source": "review",
+                "patch_old": "    if let Some(m) = email.find(text) {\n        println!(\"first email: {}\", m.as_str(text));\n        println!(\"  user:   {:?}\", m.group(1, text));\n        println!(\"  domain: {:?}\", m.group(2, text));\n        println!(\"  bytes:  {}..{}\", m.start, m.end);\n        // Group 0 is the whole match, followed by the two parenthesised groups.\n        assert_eq!(email.group_count(), 3);\n    }",
+                "patch_new": "    let m = email.find(text).expect(\"a match\");\n    println!(\"first email: {}\", m.as_str(text));\n    println!(\"  user:   {:?}\", m.group(1, text));\n    println!(\"  domain: {:?}\", m.group(2, text));\n    println!(\"  bytes:  {}..{}\", m.start, m.end);\n    // Group 0 is the whole match, followed by the two parenthesised groups.\n    assert_eq!(email.group_count(), 3);"
+              }
+            ],
+            "attestations": []
+          },
+          "skipped": [],
+          "tests": {
+            "command": "cargo test",
+            "code": 0,
+            "passed": true,
+            "output": "running 15 tests\ntest ast::tests::class_ranges_and_case ... ok\ntest matcher::tests::greedy_and_lazy_quantifiers ... ok\ntest parser::tests::inline_flags_are_scoped ... ok\ntest parser::tests::parses_alternation_and_groups ... ok\ntest ast::tests::negated_shorthand_inside_class ... ok\ntest matcher::tests::anchors_and_boundaries ... ok\ntest matcher::tests::empty_matches_and_utf8 ... ok\ntest parser::tests::rejects_backreferences_and_bad_classes ... ok\ntest tests::iterator_handles_empty_matches ... ok\ntest tests::span_offsets_are_bytes ... ok\ntest matcher::tests::captures ... ok\ntest compile::tests::emits_save_pair_for_groups ... ok\ntest compile::tests::all_operands_are_resolved ... ok\ntest matcher::tests::alternation_is_leftmost_first ... ok\ntest tests::counted_repeats_and_flags ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 44 tests\ntest json_output_has_stable_keys ... ok\ntest json_rejects_other_output_modes ... ok\ntest debug_prints_program ... ok\ntest files_without_match_supports_whole_file ... ok\ntest directory_walk_is_sorted_and_skips_hidden ... ok\ntest bad_pattern_reports_why_and_fix ... ok\ntest file_paths_and_files_with_matches ... ok\ntest fixed_strings_escape_backslashes ... ok\ntest invalid_color_mode_is_reported ... ok\ntest json_captures_and_escaping ... ok\ntest max_filesize_reports_invalid_values ... ok\ntest files_without_match_rejects_other_modes ... ok\ntest json_reports_file_path_and_inverted_lines ... ok\ntest max_count_rejects_zero_and_stats ... ok\ntest flags_count_invert_and_fixed_strings ... ok\ntest files_without_match_lists_only_clean_sources ... ok\ntest pathological_pattern_stays_linear ... ok\ntest max_count_applies_to_whole_file_count_and_invert ... ok\ntest only_matching_prints_each_match ... ok\ntest absolute_anchors_work_in_whole_file_mode ... ok\ntest no_filename_rejects_name_reporting_modes ... ok\ntest repeated_e_reports_the_offending_pattern ... ok\ntest color_modes_control_ansi_output ... ok\ntest null_terminates_name_lists_and_rejects_context ... ok\ntest max_count_limits_results_per_source ... ok\ntest only_matching_rejects_conflicting_modes ... ok\ntest pattern_file_errors_are_explicit ... ok\ntest max_filesize_skips_large_files_in_directory_walks ... ok\ntest only_matching_works_with_patterns_and_paths ... ok\ntest repeated_e_patterns_are_ored ... ok\ntest whole_file_json_reports_start_and_end_lines ... ok\ntest whole_file_rejects_line_only_modes ... ok\ntest stats_aggregates_across_files_and_whole_file ... ok\ntest stats_counts_matches_lines_and_sources ... ok\ntest pattern_file_patterns_are_ored ... ok\ntest pattern_file_keeps_positional_paths_and_flags ... ok\ntest stdin_search_and_exit_codes ... ok\ntest word_regexp_rejects_line_regexp ... ok\ntest null_terminates_output_records ... ok\ntest no_filename_suppresses_path_prefixes ... ok\ntest stats_rejects_other_output_modes ... ok\ntest repeated_e_works_with_paths_flags_and_debug ... ok\ntest whole_file_search_spans_lines ... ok\ntest word_regexp_matches_whole_words_only ... ok\n\ntest result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s\n\n\nrunning 10 tests\ntest absolute_anchors_ignore_multiline ... ok\ntest alternation_prefers_its_first_branch ... ok\ntest captures_follow_the_path_priority ... ok\ntest counted_repeat_keeps_leftmost_match ... ok\ntest greedy_repeats_extend_before_exiting ... ok\ntest lazy_repeats_take_the_shortest_path ... ok\ntest iteration_matches_python_finditer_spans ... ok\ntest word_boundaries_use_ascii_word_characters ... ok\ntest nested_quantifiers_and_groups ... ok\ntest cross_line_literal_sequence ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src\\lib.rs - (line 7) ... ok\ntest src\\lib.rs - (line 17) ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s\n\n   Compiling sieve v0.1.0 (.)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s\n     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)\n     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)\n     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)\n   Doc-tests sieve",
+            "tail": [
+              "test captures_follow_the_path_priority ... ok",
+              "test counted_repeat_keeps_leftmost_match ... ok",
+              "test greedy_repeats_extend_before_exiting ... ok",
+              "test lazy_repeats_take_the_shortest_path ... ok",
+              "test iteration_matches_python_finditer_spans ... ok",
+              "test word_boundaries_use_ascii_word_characters ... ok",
+              "test nested_quantifiers_and_groups ... ok",
+              "test cross_line_literal_sequence ... ok",
+              "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "running 2 tests",
+              "test src\\lib.rs - (line 7) ... ok",
+              "test src\\lib.rs - (line 17) ... ok",
+              "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s",
+              "   Compiling sieve v0.1.0 (.)",
+              "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s",
+              "     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)",
+              "     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)",
+              "     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)",
+              "     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)",
+              "   Doc-tests sieve"
+            ]
+          },
+          "gates": {},
+          "delivery": {
+            "commit": "",
+            "short": "",
+            "pushed": false,
+            "push_error": null,
+            "empty": true,
+            "timestamp": "2026-11-19T19:45:23"
+          },
+          "timestamp": "2026-11-19T19:45:23",
+          "dirty_targets": []
         }
       ],
-      "total_commits": 49
+      "total_commits": 50
     }
   ],
-  "stage": 6,
-  "window": 18,
+  "stage": 7,
+  "window": 21,
   "audited_commits": [
     "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
     "09a7c193feac04d695bb1c2dfec298a75d9d8180",
@@ -874,13 +1139,17 @@
     "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
     "269b6a5c279395a422507ff339d2d4bd8dce4160",
     "1040750c3821ae029dc74c6de688c3362b2985b5",
-    "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+    "6a20df4cb59d604b3a492aa78a76d5d706ac3d63",
+    "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
+    "726851c208b06e3fba6f1bcef841adb0472f3b22",
+    "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf"
   ],
   "last_audit": {
     "run": "run-1",
-    "stage": 6,
-    "window": 18,
+    "stage": 7,
+    "window": 21,
     "commits": [
+      "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
       "269b6a5c279395a422507ff339d2d4bd8dce4160",
       "1040750c3821ae029dc74c6de688c3362b2985b5",
       "0e66f51901b2d4283eb922597bbff4786f839876",
@@ -898,12 +1167,14 @@
       "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
       "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
       "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
-      "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+      "6a20df4cb59d604b3a492aa78a76d5d706ac3d63",
+      "726851c208b06e3fba6f1bcef841adb0472f3b22",
+      "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf"
     ],
     "new_commits": [
-      "269b6a5c279395a422507ff339d2d4bd8dce4160",
-      "1040750c3821ae029dc74c6de688c3362b2985b5",
-      "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+      "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
+      "726851c208b06e3fba6f1bcef841adb0472f3b22",
+      "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf"
     ],
     "prior_commits": [
       "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
@@ -920,33 +1191,119 @@
       "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
       "0e66f51901b2d4283eb922597bbff4786f839876",
       "093700fb60152b6635dfe0e772d67e18f01e2214",
-      "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+      "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+      "269b6a5c279395a422507ff339d2d4bd8dce4160",
+      "1040750c3821ae029dc74c6de688c3362b2985b5",
+      "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
     ],
-    "findings": [],
-    "repairs": [],
-    "counts": {},
-    "reviewed": 1,
+    "findings": [
+      {
+        "code": "review-example-swallows-missing-match",
+        "category": "improvement",
+        "severity": "low",
+        "path": "examples/basic.rs",
+        "line": 17,
+        "message": "The example's capture assertions live inside `if let Some(m)`, so a regression that stops finding the sample email makes the tour print nothing for step 1 and still exit 0. As the runnable proof of the library API it should fail loudly.",
+        "evidence": "if let Some(m) = email.find(text) {",
+        "commit": "726851c208b06e3fba6f1bcef841adb0472f3b22",
+        "hunk": "726851c208b0:examples/basic.rs#1",
+        "symbol": "",
+        "introduced": true,
+        "reproducible": false,
+        "fixable": true,
+        "interaction": "",
+        "repaired": true,
+        "source": "review",
+        "patch_old": "    if let Some(m) = email.find(text) {\n        println!(\"first email: {}\", m.as_str(text));\n        println!(\"  user:   {:?}\", m.group(1, text));\n        println!(\"  domain: {:?}\", m.group(2, text));\n        println!(\"  bytes:  {}..{}\", m.start, m.end);\n        // Group 0 is the whole match, followed by the two parenthesised groups.\n        assert_eq!(email.group_count(), 3);\n    }",
+        "patch_new": "    let m = email.find(text).expect(\"a match\");\n    println!(\"first email: {}\", m.as_str(text));\n    println!(\"  user:   {:?}\", m.group(1, text));\n    println!(\"  domain: {:?}\", m.group(2, text));\n    println!(\"  bytes:  {}..{}\", m.start, m.end);\n    // Group 0 is the whole match, followed by the two parenthesised groups.\n    assert_eq!(email.group_count(), 3);"
+      }
+    ],
+    "repairs": [
+      {
+        "code": "review-example-swallows-missing-match",
+        "path": "examples/basic.rs",
+        "line": 17,
+        "summary": "applied review suggestion: The example's capture assertions live inside `if let Some(m)`, so a regression t",
+        "test_name": "",
+        "applied": true
+      }
+    ],
+    "counts": {
+      "improvement": 1
+    },
+    "reviewed": 4,
     "review": {
       "status": "reviewed",
       "rejected": [],
       "files": [
-        "tests/cli.rs"
+        ".aikit/codebase_map.md",
+        "README.md",
+        "examples/basic.rs",
+        "src/lib.rs"
       ],
-      "packet": ".aikit/reforge.reviews/stage-run-1-6-269b6a5c2793.md",
+      "packet": ".aikit/reforge.reviews/stage-run-1-7-ccc5b7f77c38.md",
       "redacted": 0,
       "coverage": {
-        "reported": 1,
-        "total": 1,
+        "reported": 5,
+        "total": 5,
         "carried": [],
         "missing": [],
         "unknown": [],
         "invalid": []
       },
-      "findings": [],
+      "findings": [
+        {
+          "code": "review-example-swallows-missing-match",
+          "category": "improvement",
+          "severity": "low",
+          "path": "examples/basic.rs",
+          "line": 17,
+          "message": "The example's capture assertions live inside `if let Some(m)`, so a regression that stops finding the sample email makes the tour print nothing for step 1 and still exit 0. As the runnable proof of the library API it should fail loudly.",
+          "evidence": "if let Some(m) = email.find(text) {",
+          "commit": "726851c208b06e3fba6f1bcef841adb0472f3b22",
+          "hunk": "726851c208b0:examples/basic.rs#1",
+          "symbol": "",
+          "introduced": true,
+          "reproducible": false,
+          "fixable": true,
+          "interaction": "",
+          "repaired": false,
+          "source": "review",
+          "patch_old": "    if let Some(m) = email.find(text) {\n        println!(\"first email: {}\", m.as_str(text));\n        println!(\"  user:   {:?}\", m.group(1, text));\n        println!(\"  domain: {:?}\", m.group(2, text));\n        println!(\"  bytes:  {}..{}\", m.start, m.end);\n        // Group 0 is the whole match, followed by the two parenthesised groups.\n        assert_eq!(email.group_count(), 3);\n    }",
+          "patch_new": "    let m = email.find(text).expect(\"a match\");\n    println!(\"first email: {}\", m.as_str(text));\n    println!(\"  user:   {:?}\", m.group(1, text));\n    println!(\"  domain: {:?}\", m.group(2, text));\n    println!(\"  bytes:  {}..{}\", m.start, m.end);\n    // Group 0 is the whole match, followed by the two parenthesised groups.\n    assert_eq!(email.group_count(), 3);"
+        }
+      ],
       "attestations": []
     },
     "skipped": [],
-    "tests": {},
+    "tests": {
+      "command": "cargo test",
+      "code": 0,
+      "passed": true,
+      "output": "running 15 tests\ntest ast::tests::class_ranges_and_case ... ok\ntest matcher::tests::greedy_and_lazy_quantifiers ... ok\ntest parser::tests::inline_flags_are_scoped ... ok\ntest parser::tests::parses_alternation_and_groups ... ok\ntest ast::tests::negated_shorthand_inside_class ... ok\ntest matcher::tests::anchors_and_boundaries ... ok\ntest matcher::tests::empty_matches_and_utf8 ... ok\ntest parser::tests::rejects_backreferences_and_bad_classes ... ok\ntest tests::iterator_handles_empty_matches ... ok\ntest tests::span_offsets_are_bytes ... ok\ntest matcher::tests::captures ... ok\ntest compile::tests::emits_save_pair_for_groups ... ok\ntest compile::tests::all_operands_are_resolved ... ok\ntest matcher::tests::alternation_is_leftmost_first ... ok\ntest tests::counted_repeats_and_flags ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 44 tests\ntest json_output_has_stable_keys ... ok\ntest json_rejects_other_output_modes ... ok\ntest debug_prints_program ... ok\ntest files_without_match_supports_whole_file ... ok\ntest directory_walk_is_sorted_and_skips_hidden ... ok\ntest bad_pattern_reports_why_and_fix ... ok\ntest file_paths_and_files_with_matches ... ok\ntest fixed_strings_escape_backslashes ... ok\ntest invalid_color_mode_is_reported ... ok\ntest json_captures_and_escaping ... ok\ntest max_filesize_reports_invalid_values ... ok\ntest files_without_match_rejects_other_modes ... ok\ntest json_reports_file_path_and_inverted_lines ... ok\ntest max_count_rejects_zero_and_stats ... ok\ntest flags_count_invert_and_fixed_strings ... ok\ntest files_without_match_lists_only_clean_sources ... ok\ntest pathological_pattern_stays_linear ... ok\ntest max_count_applies_to_whole_file_count_and_invert ... ok\ntest only_matching_prints_each_match ... ok\ntest absolute_anchors_work_in_whole_file_mode ... ok\ntest no_filename_rejects_name_reporting_modes ... ok\ntest repeated_e_reports_the_offending_pattern ... ok\ntest color_modes_control_ansi_output ... ok\ntest null_terminates_name_lists_and_rejects_context ... ok\ntest max_count_limits_results_per_source ... ok\ntest only_matching_rejects_conflicting_modes ... ok\ntest pattern_file_errors_are_explicit ... ok\ntest max_filesize_skips_large_files_in_directory_walks ... ok\ntest only_matching_works_with_patterns_and_paths ... ok\ntest repeated_e_patterns_are_ored ... ok\ntest whole_file_json_reports_start_and_end_lines ... ok\ntest whole_file_rejects_line_only_modes ... ok\ntest stats_aggregates_across_files_and_whole_file ... ok\ntest stats_counts_matches_lines_and_sources ... ok\ntest pattern_file_patterns_are_ored ... ok\ntest pattern_file_keeps_positional_paths_and_flags ... ok\ntest stdin_search_and_exit_codes ... ok\ntest word_regexp_rejects_line_regexp ... ok\ntest null_terminates_output_records ... ok\ntest no_filename_suppresses_path_prefixes ... ok\ntest stats_rejects_other_output_modes ... ok\ntest repeated_e_works_with_paths_flags_and_debug ... ok\ntest whole_file_search_spans_lines ... ok\ntest word_regexp_matches_whole_words_only ... ok\n\ntest result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s\n\n\nrunning 10 tests\ntest absolute_anchors_ignore_multiline ... ok\ntest alternation_prefers_its_first_branch ... ok\ntest captures_follow_the_path_priority ... ok\ntest counted_repeat_keeps_leftmost_match ... ok\ntest greedy_repeats_extend_before_exiting ... ok\ntest lazy_repeats_take_the_shortest_path ... ok\ntest iteration_matches_python_finditer_spans ... ok\ntest word_boundaries_use_ascii_word_characters ... ok\ntest nested_quantifiers_and_groups ... ok\ntest cross_line_literal_sequence ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src\\lib.rs - (line 7) ... ok\ntest src\\lib.rs - (line 17) ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s\n\n   Compiling sieve v0.1.0 (.)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s\n     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)\n     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)\n     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)\n   Doc-tests sieve",
+      "tail": [
+        "test captures_follow_the_path_priority ... ok",
+        "test counted_repeat_keeps_leftmost_match ... ok",
+        "test greedy_repeats_extend_before_exiting ... ok",
+        "test lazy_repeats_take_the_shortest_path ... ok",
+        "test iteration_matches_python_finditer_spans ... ok",
+        "test word_boundaries_use_ascii_word_characters ... ok",
+        "test nested_quantifiers_and_groups ... ok",
+        "test cross_line_literal_sequence ... ok",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "running 2 tests",
+        "test src\\lib.rs - (line 7) ... ok",
+        "test src\\lib.rs - (line 17) ... ok",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s",
+        "   Compiling sieve v0.1.0 (.)",
+        "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s",
+        "     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)",
+        "     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)",
+        "     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)",
+        "     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)",
+        "   Doc-tests sieve"
+      ]
+    },
     "gates": {},
     "delivery": {
       "commit": "",
@@ -954,9 +1311,10 @@
       "pushed": false,
       "push_error": null,
       "empty": true,
-      "timestamp": "2026-11-19T19:43:37"
+      "timestamp": "2026-11-19T19:45:23"
     },
-    "timestamp": "2026-11-19T19:43:37"
+    "timestamp": "2026-11-19T19:45:23",
+    "dirty_targets": []
   },
   "history": []
 }
