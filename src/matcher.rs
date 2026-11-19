@@ -123,53 +123,54 @@ fn char_eq(a: char, b: char, ignore_case: bool) -> bool {
     a.to_lowercase().collect::<Vec<_>>() == b.to_lowercase().collect::<Vec<_>>()
 }
 
+/// Shared state for one position's epsilon-closure walk.
+struct ClosureCtx<'a> {
+    prog: &'a Program,
+    input: &'a Input,
+    pos: usize,
+    seen: &'a mut [u32],
+    generation: u32,
+    matches: &'a mut Vec<(Vec<u8>, Vec<Option<usize>>)>,
+}
+
 /// Follow all zero-width instructions from `thread`, appending runnable
 /// threads to `list` and recording every reached `Match` with its branch path.
-fn epsilon_closure(
-    prog: &Program,
-    input: &Input,
-    pos: usize,
-    thread: Thread,
-    list: &mut Vec<Thread>,
-    seen: &mut [u32],
-    generation: u32,
-    matches: &mut Vec<(Vec<u8>, Vec<Option<usize>>)>,
-) {
-    if thread.pc >= prog.insts.len() || seen[thread.pc] == generation {
+fn epsilon_closure(ctx: &mut ClosureCtx<'_>, list: &mut Vec<Thread>, thread: Thread) {
+    if thread.pc >= ctx.prog.insts.len() || ctx.seen[thread.pc] == ctx.generation {
         return;
     }
-    seen[thread.pc] = generation;
+    ctx.seen[thread.pc] = ctx.generation;
 
-    match &prog.insts[thread.pc] {
+    match &ctx.prog.insts[thread.pc] {
         Inst::Jmp(target) => {
             let mut next = thread;
             next.pc = *target;
-            epsilon_closure(prog, input, pos, next, list, seen, generation, matches);
+            epsilon_closure(ctx, list, next);
         }
         Inst::Split(a, b) => {
             let mut left = thread.clone();
             left.pc = *a;
             left.path.push(0);
-            epsilon_closure(prog, input, pos, left, list, seen, generation, matches);
+            epsilon_closure(ctx, list, left);
             let mut right = thread;
             right.pc = *b;
             right.path.push(1);
-            epsilon_closure(prog, input, pos, right, list, seen, generation, matches);
+            epsilon_closure(ctx, list, right);
         }
         Inst::Save(slot) => {
             let mut next = thread;
-            next.slots[*slot] = Some(pos);
+            next.slots[*slot] = Some(ctx.pos);
             next.pc += 1;
-            epsilon_closure(prog, input, pos, next, list, seen, generation, matches);
+            epsilon_closure(ctx, list, next);
         }
         Inst::Assert(assert) => {
-            if assertion_holds(assert, input, pos) {
+            if assertion_holds(assert, ctx.input, ctx.pos) {
                 let mut next = thread;
                 next.pc += 1;
-                epsilon_closure(prog, input, pos, next, list, seen, generation, matches);
+                epsilon_closure(ctx, list, next);
             }
         }
-        Inst::Match => matches.push((thread.path, thread.slots)),
+        Inst::Match => ctx.matches.push((thread.path, thread.slots)),
         _ => list.push(thread),
     }
 }
@@ -248,17 +249,16 @@ pub fn exec(prog: &Program, input: &Input, start: usize) -> Option<Match> {
         let generation = next_generation(&mut closure_gen, &mut seen);
         let mut closed: Vec<Thread> = Vec::new();
         let mut matches: Vec<(Vec<u8>, Vec<Option<usize>>)> = Vec::new();
+        let mut ctx = ClosureCtx {
+            prog,
+            input,
+            pos,
+            seen: &mut seen,
+            generation,
+            matches: &mut matches,
+        };
         for thread in current.drain(..) {
-            epsilon_closure(
-                prog,
-                input,
-                pos,
-                thread,
-                &mut closed,
-                &mut seen,
-                generation,
-                &mut matches,
-            );
+            epsilon_closure(&mut ctx, &mut closed, thread);
         }
 
         for (path, slots) in &matches {
