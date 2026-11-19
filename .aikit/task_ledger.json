@@ -1,11 +1,11 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-only-matching-2026",
+    "task_id": "sieve-stats-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795087807.179705,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795088138.3340838,
     "owner": "opencode:sieve",
     "started_by": "opencode:sieve",
     "continuations": [],
@@ -14,39 +14,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795087838.1482954,
-    "completed_head": "10282272cff4b4fa14b1b608089c6d2e9f19413f",
-    "completed_tree": "b6215b94c31e3f66811b1f7cfb0edd13d9d871da"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-vm-perf-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-vm-perf-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795068564.3766942,
-      "timestamp_str": "2026-11-19 09:09:24",
-      "agent": "opencode:sieve",
-      "head": "f60fa6506d0ad84acb843f8b05b9abc103d270f7",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "sieve-vm-perf-2026",
-      "phase": "delivered_after",
-      "phase_num": 5,
-      "description": "Follow-on: bundled epsilon-closure arguments into ClosureCtx after clippy flagged 8/7 arguments; clippy/fmt clean, 783 differential cases still agree.",
-      "status": "completed",
-      "timestamp": 1795068783.40283,
-      "timestamp_str": "2026-11-19 09:13:03",
-      "agent": "opencode:sieve"
-    },
     {
       "task_id": "sieve-final-verify-2026",
       "phase": "phase 2",
@@ -421,6 +391,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-stats-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add --stats summary mode: sources searched/with matches, matching lines, total matches; aggregates across -e/-f/-U and multiple files, conflicts with other output modes, 3 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795088111.3918197,
+      "timestamp_str": "2026-11-19 14:35:11",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "Scripted use needed a single deterministic report of search results without parsing match lines.",
+        "benefits": "Stable four-line summary with exit status reflecting whether anything matched.",
+        "risks": "contract: fixed key order and counts; dependency: none; concurrency: none; state: stdin counts as one source and empty matches must not inflate totals.",
+        "mitigation": "golden output assertions for stdin, multiple files and whole-file mode; conflict tests; full gates before commit."
+      },
+      "plan_digest": "9029d5cbc47846ebb34881a715936ac719709b4de1a59cb38f028779db8f1a0b",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-stats-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] --stats complete; 52 tests green, clippy/fmt clean, golden aggregate output verified for stdin/multi-file/whole-file, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795088138.3340838,
+      "timestamp_str": "2026-11-19 14:35:38",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

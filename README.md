@@ -85,6 +85,7 @@ entries and binary files.
 | `-c, --count` | count matching lines per source |
 | `-l, --files-with-matches` | list sources with at least one match |
 | `-q, --quiet` | no output; exit 0 on a match |
+| `--stats` | print aggregate counts instead of matches |
 | `-F, --fixed-strings` | treat the pattern as a literal string |
 | `-x, --line-regexp` | match the whole line |
 | `-A/-B/-C N` | lines of context after / before / around a match |
@@ -115,6 +116,21 @@ sieve -e 'fatal' -f patterns/extra.txt -f patterns/legacy.txt app.log
 useful for extracting fields (`sieve -o '\d{4}-\d{2}-\d{2}' app.log`). It works
 with `-e`, `-f`, `-U` and line numbers, and cannot be combined with `-v`, `-c`,
 `-l`, `-q`, `--color`, `--json` or context flags.
+
+`--stats` replaces match output with four fixed lines, useful in scripts and
+reports:
+
+```
+sources searched: 2
+sources with matches: 1
+matching lines: 2
+matches: 3
+```
+
+`matches` counts every non-overlapping match across all patterns; `matching
+lines` counts distinct lines containing a match (with `-U`, distinct lines of
+the whole source); a piped stdin counts as one source. `--stats` cannot be
+combined with other output modes.
 
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
@@ -161,6 +177,7 @@ sieve --json '(\w+)@(\w+\.\w+)' contacts.txt | jq -r '.groups[0]'
 sieve -U 'error:.*\n\s+at ' crash.log                 # match across two lines
 sieve -e 'error' -e 'panic' -e 'FATAL' app.log        # three patterns, OR-ed
 sieve -o '(\w+)@\w+\.\w+' contacts.txt                # extract one match per line
+sieve --stats -e 'TODO' -e 'FIXME' src/                # aggregate report
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

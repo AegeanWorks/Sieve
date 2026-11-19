@@ -350,6 +350,59 @@ fn only_matching_rejects_conflicting_modes() {
 }
 
 #[test]
+fn stats_counts_matches_lines_and_sources() {
+    let (code, out, _) = run(&["--stats", r"\d+"], Some("a12b3\nnope\n123\n"));
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        "sources searched: 1\nsources with matches: 1\nmatching lines: 2\nmatches: 3\n"
+    );
+
+    let (code, out, _) = run(&["--stats", "zzz"], Some("abc\n"));
+    assert_eq!(code, 1);
+    assert_eq!(
+        out,
+        "sources searched: 1\nsources with matches: 0\nmatching lines: 0\nmatches: 0\n"
+    );
+}
+
+#[test]
+fn stats_aggregates_across_files_and_whole_file() {
+    let dir = TempDir::new("stats");
+    let first = dir.write("a.txt", "dog dog\ncat\n");
+    let second = dir.write("b.txt", "nothing\n");
+    let (code, out, _) = run(
+        &["--stats", "-e", "dog", "-e", "cat", &first, &second],
+        None,
+    );
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        "sources searched: 2\nsources with matches: 1\nmatching lines: 2\nmatches: 3\n"
+    );
+
+    let (_, out, _) = run(&["--stats", "-U", r"a\nb"], Some("x\na\nb\n"));
+    assert_eq!(
+        out,
+        "sources searched: 1\nsources with matches: 1\nmatching lines: 1\nmatches: 1\n"
+    );
+}
+
+#[test]
+fn stats_rejects_other_output_modes() {
+    for args in [
+        vec!["--stats", "-c", "x"],
+        vec!["--stats", "--json", "x"],
+        vec!["--stats", "-o", "x"],
+    ] {
+        let (code, _, err) = run(&args, Some("x\n"));
+        assert_eq!(code, 2);
+        assert!(err.contains("Why:"));
+        assert!(err.contains("Fix:"));
+    }
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

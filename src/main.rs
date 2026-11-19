@@ -2,6 +2,7 @@
 //!
 //! Exit codes: 0 = a match was found, 1 = no match, 2 = an error occurred.
 
+use std::collections::HashSet;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -32,6 +33,7 @@ OPTIONS:
     -c, --count                print a match count per source
     -l, --files-with-matches   print only the names of matching sources
     -q, --quiet                no output; exit 0 on a match, 1 otherwise
+        --stats                print aggregate counts instead of matches
     -F, --fixed-strings        treat PATTERN as a literal string
     -x, --line-regexp          match the whole line
     -A N, --after-context N    show N lines after each match
@@ -67,6 +69,7 @@ struct Options {
     line_number: bool,
     invert: bool,
     only_matching: bool,
+    stats: bool,
     count: bool,
     files_only: bool,
     quiet: bool,
@@ -140,6 +143,7 @@ fn parse_args() -> Options {
             "-c" | "--count" => opts.count = true,
             "-l" | "--files-with-matches" => opts.files_only = true,
             "-q" | "--quiet" => opts.quiet = true,
+            "--stats" => opts.stats = true,
             "-F" | "--fixed-strings" => opts.fixed = true,
             "-x" | "--line-regexp" => opts.line_regexp = true,
             "--color" => opts.color = true,
@@ -465,6 +469,50 @@ fn print_only_whole(source: &Source, matches: &[Match], opts: &Options, show_pat
     }
 }
 
+/// Aggregate counts for `--stats`, in a fixed, machine-friendly order.
+#[derive(Default)]
+struct Stats {
+    sources: usize,
+    sources_with_matches: usize,
+    matching_lines: usize,
+    matches: usize,
+}
+
+fn add_stats(regexes: &[Regex], source: &Source, whole_file: bool, stats: &mut Stats) {
+    if whole_file {
+        let matches = collect_matches(regexes, &source.text);
+        stats.matches += matches.len();
+        let lines: HashSet<usize> = matches
+            .iter()
+            .map(|m| line_col(&source.text, m.start).0)
+            .collect();
+        stats.matching_lines += lines.len();
+        if !matches.is_empty() {
+            stats.sources_with_matches += 1;
+        }
+    } else {
+        let mut has_match = false;
+        for line in &source.lines {
+            let matches = collect_matches(regexes, line);
+            if !matches.is_empty() {
+                has_match = true;
+                stats.matching_lines += 1;
+            }
+            stats.matches += matches.len();
+        }
+        if has_match {
+            stats.sources_with_matches += 1;
+        }
+    }
+}
+
+fn print_stats(stats: &Stats) {
+    println!("sources searched: {}", stats.sources);
+    println!("sources with matches: {}", stats.sources_with_matches);
+    println!("matching lines: {}", stats.matching_lines);
+    println!("matches: {}", stats.matches);
+}
+
 fn print_whole_json(source: &Source, matches: &[Match]) {
     let path = if source.stdin {
         "null".to_string()
@@ -644,6 +692,23 @@ fn main() {
             "use -o with a pattern, optional flags (-i, -F, -m, -s, -U) and paths",
         );
     }
+    if opts.stats
+        && (opts.invert
+            || opts.count
+            || opts.files_only
+            || opts.quiet
+            || opts.color
+            || opts.json
+            || opts.only_matching
+            || opts.before > 0
+            || opts.after > 0)
+    {
+        fail(
+            "--stats cannot be combined with other output modes",
+            "a summary replaces match output, so combining modes would be ambiguous",
+            "use --stats with a pattern, optional flags (-i, -F, -m, -s, -U) and paths",
+        );
+    }
     let mut raw_patterns = opts.patterns.clone();
     for path in &opts.pattern_files {
         raw_patterns.extend(read_pattern_file(path));
@@ -692,8 +757,17 @@ fn main() {
     let sources = collect_sources(&opts.paths);
     let show_path = sources.len() > 1;
     let mut any_match = false;
+    let mut stats = Stats {
+        sources: sources.len(),
+        ..Stats::default()
+    };
 
     for source in &sources {
+        if opts.stats {
+            add_stats(&regexes, source, opts.whole_file, &mut stats);
+            continue;
+        }
+
         if opts.whole_file {
             let matches = collect_matches(&regexes, &source.text);
             if !matches.is_empty() {
@@ -759,5 +833,9 @@ fn main() {
         }
     }
 
+    if opts.stats {
+        any_match = stats.matches > 0;
+        print_stats(&stats);
+    }
     std::process::exit(if any_match { 0 } else { 1 });
 }
