@@ -1,13 +1,13 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "sieve-null-output-2026",
+    "task_id": "sieve-max-filesize-2026",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1795091086.2403064,
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1795091466.6491528,
     "owner": "opencode:sieve",
-    "lease_until": 1795098286.2403064,
+    "lease_until": 1795098666.6491528,
     "started_by": "opencode:sieve",
     "continuations": [],
     "workspaces": [
@@ -15,51 +15,9 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ],
-    "completed_at": 1795091111.5405347,
-    "completed_head": "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
-    "completed_tree": "31d740b1debf6d38f2f686f3a41e1bc135ceec03"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-files-without-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] -L complete; 58 tests green, clippy/fmt clean, mixed/all-match/stdin/whole-file listings verified, 5/5 gates passed",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795088788.544942,
-      "timestamp_str": "2026-11-19 14:46:28",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-files-without-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-files-without-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795088811.4303386,
-      "timestamp_str": "2026-11-19 14:46:51",
-      "agent": "opencode:sieve",
-      "head": "0881c3c8682b3c91a51a9ce0a1aa5cecc67ee7aa",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "sieve-absolute-anchors-2026",
       "phase": "phase 2",
@@ -439,6 +397,52 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "sieve-max-filesize-2026",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/2] Add --max-filesize with byte/K/M/G parsing to skip large files during directory walks; explicit paths still searched, 2 new CLI tests, README docs",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795091423.355034,
+      "timestamp_str": "2026-11-19 15:30:23",
+      "agent": "opencode:sieve",
+      "impact_assessment": {
+        "why": "Walking large log or data directories pulled huge files into a search that only needed small ones.",
+        "benefits": "A size bound expressed naturally (2M) reduces IO without changing explicit-path behavior.",
+        "risks": "contract: limit applies only to directory walks, suffix parsing must be predictable; dependency: none; concurrency: none; state: symlink metadata avoids following links.",
+        "mitigation": "golden assertions for skip/include/explicit-path cases and invalid value diagnostics; full gates before commit."
+      },
+      "plan_digest": "27dff3c94588be504507581f14623a1646bdde18f2d132c7a72a396a89c783d9",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
+    },
+    {
+      "task_id": "sieve-max-filesize-2026",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/2] --max-filesize complete; 71 tests green, clippy/fmt clean, skip/include/explicit-path and suffix parsing verified, 5/5 gates passed",
+      "files_affected": [
+        "src/main.rs",
+        "tests/cli.rs",
+        "README.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795091466.6491528,
+      "timestamp_str": "2026-11-19 15:31:06",
+      "agent": "opencode:sieve",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "sieve",
+          "path": "projects/sieve"
+        }
+      ]
     }
   ]
 }

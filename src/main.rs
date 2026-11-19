@@ -29,6 +29,7 @@ OPTIONS:
     -n, --line-number          show line numbers (default)
         --no-line-number       hide line numbers
         --no-filename          hide path prefixes in multi-source output
+        --max-filesize N       skip files larger than N bytes in directory walks (K/M/G)
     -v, --invert-match         show lines that do not match
     -o, --only-matching        print only the matched text, one match per line
     -c, --count                print a match count per source
@@ -99,6 +100,7 @@ struct Options {
     only_matching: bool,
     stats: bool,
     max_count: Option<usize>,
+    max_filesize: Option<u64>,
     count: bool,
     files_only: bool,
     files_without_match: bool,
@@ -156,6 +158,33 @@ fn parse_number(value: &str, flag: &str) -> usize {
     })
 }
 
+/// Parse a byte size with an optional K/M/G suffix (case-insensitive, an
+/// optional trailing `B` is accepted).
+fn parse_size(value: &str) -> u64 {
+    let trimmed = value.trim_end_matches(['B', 'b']);
+    let (digits, multiplier) = match trimmed.chars().last() {
+        Some('K' | 'k') => (&trimmed[..trimmed.len() - 1], 1024u64),
+        Some('M' | 'm') => (&trimmed[..trimmed.len() - 1], 1024u64 * 1024),
+        Some('G' | 'g') => (&trimmed[..trimmed.len() - 1], 1024u64 * 1024 * 1024),
+        _ => (trimmed, 1u64),
+    };
+    let parsed = digits.parse::<u64>().unwrap_or_else(|_| {
+        fail(
+            &format!("invalid file size '{value}'"),
+            "sizes must be a number with an optional K, M or G suffix",
+            "pass a value such as 1024, 10K or 2M",
+        )
+    });
+    match parsed.checked_mul(multiplier) {
+        Some(size) => size,
+        None => fail(
+            &format!("file size '{value}' is too large"),
+            "the value overflows a 64-bit byte count",
+            "pass a smaller size",
+        ),
+    }
+}
+
 fn parse_args() -> Options {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut opts = Options {
@@ -180,6 +209,10 @@ fn parse_args() -> Options {
             "-n" | "--line-number" => opts.line_number = true,
             "--no-line-number" => opts.line_number = false,
             "--no-filename" => opts.no_filename = true,
+            "--max-filesize" => {
+                let value = take_value(&args, &mut i, arg);
+                opts.max_filesize = Some(parse_size(&value));
+            }
             "-v" | "--invert-match" => opts.invert = true,
             "-o" | "--only-matching" => opts.only_matching = true,
             "-c" | "--count" => opts.count = true,
@@ -362,7 +395,7 @@ fn read_source(path: &Path) -> Option<Source> {
     })
 }
 
-fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) {
+fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>, max_filesize: Option<u64>) {
     let entries = match fs::read_dir(dir) {
         Ok(entries) => entries,
         Err(err) => fail(
@@ -380,19 +413,22 @@ fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) {
         if name.starts_with('.') {
             continue;
         }
-        let file_type = match fs::symlink_metadata(&path) {
-            Ok(meta) => meta.file_type(),
+        let meta = match fs::symlink_metadata(&path) {
+            Ok(meta) => meta,
             Err(_) => continue,
         };
-        if file_type.is_dir() {
-            walk_dir(&path, out);
-        } else if file_type.is_file() {
+        if meta.file_type().is_dir() {
+            walk_dir(&path, out, max_filesize);
+        } else if meta.file_type().is_file() {
+            if max_filesize.is_some_and(|limit| meta.len() > limit) {
+                continue;
+            }
             out.push(path);
         }
     }
 }
 
-fn collect_sources(paths: &[String]) -> Vec<Source> {
+fn collect_sources(paths: &[String], max_filesize: Option<u64>) -> Vec<Source> {
     if paths.is_empty() {
         let mut bytes = Vec::new();
         if let Err(err) = std::io::stdin().read_to_end(&mut bytes) {
@@ -424,7 +460,7 @@ fn collect_sources(paths: &[String]) -> Vec<Source> {
             ),
         };
         if meta.is_dir() {
-            walk_dir(path, &mut files);
+            walk_dir(path, &mut files, max_filesize);
         } else {
             files.push(path.to_path_buf());
         }
@@ -923,7 +959,7 @@ fn main() {
         ColorMode::Never => false,
         ColorMode::Auto => std::io::stdout().is_terminal(),
     };
-    let sources = collect_sources(&opts.paths);
+    let sources = collect_sources(&opts.paths, opts.max_filesize);
     let show_path = sources.len() > 1 && !opts.no_filename;
     let mut any_match = false;
     let mut stats = Stats {

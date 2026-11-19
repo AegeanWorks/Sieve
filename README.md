@@ -82,6 +82,7 @@ entries and binary files.
 | `-U, --multiline-search` | search each source as one buffer, so matches can span lines |
 | `-n, --line-number` | show line numbers (default); `--no-line-number` hides them |
 | `--no-filename` | hide path prefixes when searching several sources |
+| `--max-filesize N` | skip files larger than N bytes in directory walks (K/M/G suffixes) |
 | `-v, --invert-match` | show non-matching lines |
 | `-o, --only-matching` | print every match, one per line, instead of the source line |
 | `-c, --count` | count matching lines per source |
@@ -174,6 +175,12 @@ safe for `xargs -0` and filenames with whitespace. Context flags (`-A`, `-B`,
 sieve -0 -l 'TODO' src/ | xargs -0 -r editor
 ```
 
+`--max-filesize` applies only to files found while walking a directory. Sizes
+accept plain bytes or a `K`, `M` or `G` suffix (optionally followed by `B`), so
+`--max-filesize 2M` skips files over 2 MiB. Files named explicitly on the
+command line are always searched. Hidden entries and binary files are still
+skipped as before.
+
 **Exit codes:** `0` match found, `1` no match, `2` error (bad pattern or I/O).
 Errors include a `Why:` and a `Fix:` line.
 
@@ -232,6 +239,7 @@ sieve --color=always 'error' app.log | less -R         # keep colour through a p
 sieve -w 'TODO' src/                                   # whole-word TODO only
 sieve --no-filename -o --no-line-number 'error' logs/  # just the matched text
 sieve -0 -l 'TODO' src/ | xargs -0 -r rm             # safe filename pipeline
+sieve -l 'error' --max-filesize 2M logs/             # ignore huge log files
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

@@ -678,6 +678,36 @@ fn null_terminates_name_lists_and_rejects_context() {
 }
 
 #[test]
+fn max_filesize_skips_large_files_in_directory_walks() {
+    let dir = TempDir::new("size");
+    let small = dir.write("small.txt", "needle\n");
+    let large = dir.write("large.txt", &format!("needle\n{}", "x".repeat(5000)));
+    let root = dir.0.to_string_lossy().into_owned();
+
+    let (_, out, _) = run(&["-l", "needle", &root], None);
+    assert_eq!(out.lines().count(), 2);
+
+    let (_, out, _) = run(&["-l", "--max-filesize", "100", "needle", &root], None);
+    assert_eq!(out.trim_end(), small.as_str());
+
+    let (_, out, _) = run(&["-l", "--max-filesize", "10K", "needle", &root], None);
+    assert_eq!(out.lines().count(), 2);
+
+    // An explicit file path is searched regardless of the walker limit.
+    let (_, out, _) = run(&["-l", "--max-filesize", "100", "needle", &large], None);
+    assert_eq!(out.trim_end(), large.as_str());
+}
+
+#[test]
+fn max_filesize_reports_invalid_values() {
+    let (code, _, err) = run(&["--max-filesize", "10X", "x"], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("invalid file size"));
+    assert!(err.contains("Why:"));
+    assert!(err.contains("Fix:"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);
