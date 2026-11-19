@@ -88,30 +88,6 @@
       "task_id": "reforge:run-1",
       "phase": "reforge stage 7",
       "phase_num": 3,
-      "description": "Reforge stage 7: stage 7 host review reviewed; run active; coverage 5/5",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795106803.3047297,
-      "timestamp_str": "2026-11-19 19:46:43",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 7",
-      "phase_num": 3,
-      "description": "Reforge stage 7: stage 7 host review reviewed; run active; coverage 5/5",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795106843.8770504,
-      "timestamp_str": "2026-11-19 19:47:23",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 7",
-      "phase_num": 3,
       "description": "Reforge stage 7: window 21, 3 commit(s), 4 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit f8cb155 verified-but-unpushed (improvement=1)",
       "files_affected": [
         "examples/basic.rs"
@@ -287,6 +263,30 @@
       "status": "in_progress",
       "timestamp": 1795107618.9294405,
       "timestamp_str": "2026-11-19 20:00:18",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 15",
+      "phase_num": 3,
+      "description": "Reforge stage 15: window 45, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795107666.9745605,
+      "timestamp_str": "2026-11-19 20:01:06",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 15",
+      "phase_num": 3,
+      "description": "Reforge stage 15: stage 15 host review reviewed; run active; coverage 11/11",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795107731.641574,
+      "timestamp_str": "2026-11-19 20:02:11",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
     }
