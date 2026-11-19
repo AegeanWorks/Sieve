@@ -3,8 +3,8 @@
   "active_task": {
     "task_id": "sieve-color-modes-2026",
     "last_phase": "phase 4",
-    "active_phase": 4,
-    "status": "in_progress",
+    "active_phase": 5,
+    "status": "completed",
     "updated_at": 1795089561.0562468,
     "owner": "opencode:sieve",
     "lease_until": 1795096761.0562468,
@@ -15,33 +15,12 @@
         "name": "sieve",
         "path": "projects/sieve"
       }
-    ]
+    ],
+    "completed_at": 1795089587.733357,
+    "completed_head": "745567a4be08b20e4f6aa2d90e6b08a79c6a957d",
+    "completed_tree": "1323d8376fb949e720276e1b2715a488c339cf4f"
   },
   "checkpoints": [
-    {
-      "task_id": "sieve-pattern-file-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add -f/--pattern-file (repeatable, one pattern per line, OR-ed with -e); skip blank lines, handle CRLF, positional paths still work, 3 new CLI tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795087415.8926806,
-      "timestamp_str": "2026-11-19 14:23:35",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "Large pattern sets were awkward with repeated -e and could not be kept in version-controlled files.",
-        "benefits": "Patterns can live in files, combine with -e, and share all CLI flags; deterministic ordering preserves tie-breaking.",
-        "risks": "contract: ordering of -e vs file patterns and blank-line handling; dependency: none; concurrency: none; state: an empty file must not silently become a match-all pattern.",
-        "mitigation": "golden assertions for CRLF, blank lines, multiple files, -e/file precedence, positional paths, -F, empty and missing file errors; full gates before commit."
-      },
-      "plan_digest": "1575d5f1f1f5c030b4c19c78544a98631edf546c780c58c6e9c4242193220139",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
     {
       "task_id": "sieve-pattern-file-2026",
       "phase": "phase 4",
@@ -443,6 +422,23 @@
           "path": "projects/sieve"
         }
       ]
+    },
+    {
+      "task_id": "sieve-color-modes-2026",
+      "phase": "completed",
+      "phase_num": 5,
+      "description": "Task 'sieve-color-modes-2026' completed successfully.",
+      "status": "completed",
+      "timestamp": 1795089588.0420883,
+      "timestamp_str": "2026-11-19 14:59:48",
+      "agent": "opencode:sieve",
+      "head": "745567a4be08b20e4f6aa2d90e6b08a79c6a957d",
+      "delivery": {
+        "roots": [
+          "."
+        ],
+        "forced": false
+      }
     }
   ]
 }
