@@ -9,8 +9,8 @@
       "start": 3,
       "step": 3,
       "stop": null,
-      "stage": 20,
-      "window": 60,
+      "stage": 21,
+      "window": 63,
       "audited_commits": [
         "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
         "09a7c193feac04d695bb1c2dfec298a75d9d8180",
@@ -71,16 +71,20 @@
         "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e",
         "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
         "d54276ee0c12af6be4870adc1dde000ede827b48",
-        "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
+        "f60fa6506d0ad84acb843f8b05b9abc103d270f7",
+        "66f1b1eb1818bfe50ff411bb39333592ac06139c",
+        "7e417f074bed251b3436aeeaabe2fb76d7e075a6",
+        "2f61f45dd7bfaa9ae9e6c803722e793aeb6b81bd"
       ],
       "status": "active",
       "created": "2026-11-19T19:15:19",
-      "updated": "2026-11-19T20:10:34",
+      "updated": "2026-11-19T20:12:09",
       "last_audit": {
         "run": "run-1",
-        "stage": 20,
-        "window": 60,
+        "stage": 21,
+        "window": 63,
         "commits": [
+          "66f1b1eb1818bfe50ff411bb39333592ac06139c",
           "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
           "ae4595ed8e8283371f3f34532bf62684ab71b565",
           "426036541b0d4976828cdc1741b24e70d27afdcb",
@@ -140,12 +144,14 @@
           "cf4f0ee60ecd40f7c6280b368eb32ae920f003be",
           "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e",
           "d54276ee0c12af6be4870adc1dde000ede827b48",
-          "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
+          "f60fa6506d0ad84acb843f8b05b9abc103d270f7",
+          "7e417f074bed251b3436aeeaabe2fb76d7e075a6",
+          "2f61f45dd7bfaa9ae9e6c803722e793aeb6b81bd"
         ],
         "new_commits": [
-          "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
-          "d54276ee0c12af6be4870adc1dde000ede827b48",
-          "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
+          "66f1b1eb1818bfe50ff411bb39333592ac06139c",
+          "7e417f074bed251b3436aeeaabe2fb76d7e075a6",
+          "2f61f45dd7bfaa9ae9e6c803722e793aeb6b81bd"
         ],
         "prior_commits": [
           "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
@@ -204,24 +210,26 @@
           "17eb26f6a3567f3cf9a037f3b6552fd812d6fa77",
           "ae4595ed8e8283371f3f34532bf62684ab71b565",
           "cf4f0ee60ecd40f7c6280b368eb32ae920f003be",
-          "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e"
+          "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e",
+          "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
+          "d54276ee0c12af6be4870adc1dde000ede827b48",
+          "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
         ],
         "findings": [],
         "repairs": [],
         "counts": {},
-        "reviewed": 2,
+        "reviewed": 1,
         "review": {
           "status": "reviewed",
           "rejected": [],
           "files": [
-            "README.md",
-            "src/matcher.rs"
+            "README.md"
           ],
-          "packet": ".aikit/reforge.reviews/stage-run-1-20-d1cc358c5819.md",
+          "packet": ".aikit/reforge.reviews/stage-run-1-21-66f1b1eb1818.md",
           "redacted": 0,
           "coverage": {
-            "reported": 8,
-            "total": 8,
+            "reported": 1,
+            "total": 1,
             "carried": [],
             "missing": [],
             "unknown": [],
@@ -239,145 +247,11 @@
           "pushed": false,
           "push_error": null,
           "empty": true,
-          "timestamp": "2026-11-19T20:09:49"
+          "timestamp": "2026-11-19T20:11:30"
         },
-        "timestamp": "2026-11-19T20:09:49"
+        "timestamp": "2026-11-19T20:11:30"
       },
       "history": [
-        {
-          "run": "run-1",
-          "stage": 1,
-          "window": 3,
-          "commits": [
-            "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
-            "09a7c193feac04d695bb1c2dfec298a75d9d8180",
-            "c57cf191cfb4f4d824cfd93075776e2817e65226"
-          ],
-          "new_commits": [
-            "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
-            "09a7c193feac04d695bb1c2dfec298a75d9d8180",
-            "c57cf191cfb4f4d824cfd93075776e2817e65226"
-          ],
-          "prior_commits": [],
-          "findings": [
-            {
-              "code": "review-size-suffix-strips-repeated-b",
-              "category": "review",
-              "severity": "low",
-              "path": "src/main.rs",
-              "line": 164,
-              "message": "trim_end_matches removes every trailing B/b, so malformed sizes like 10BB or 10bbb are silently accepted as a plain byte count instead of being rejected. The option promises at most one optional trailing B.",
-              "evidence": "let trimmed = value.trim_end_matches(['B', 'b']);",
-              "commit": "09a7c193feac04d695bb1c2dfec298a75d9d8180",
-              "hunk": "09a7c193feac:src/main.rs#3",
-              "symbol": "",
-              "introduced": true,
-              "reproducible": false,
-              "fixable": true,
-              "interaction": "",
-              "repaired": true,
-              "source": "review",
-              "patch_old": "    let trimmed = value.trim_end_matches(['B', 'b']);",
-              "patch_new": "    let trimmed = value.strip_suffix(['B', 'b']).unwrap_or(value);"
-            }
-          ],
-          "repairs": [
-            {
-              "code": "review-size-suffix-strips-repeated-b",
-              "path": "src/main.rs",
-              "line": 164,
-              "summary": "applied review suggestion: trim_end_matches removes every trailing B/b, so malformed sizes like 10BB or 10b",
-              "test_name": "",
-              "applied": true
-            }
-          ],
-          "counts": {
-            "review": 1
-          },
-          "reviewed": 3,
-          "review": {
-            "status": "reviewed",
-            "rejected": [],
-            "files": [
-              "README.md",
-              "src/main.rs",
-              "tests/cli.rs"
-            ],
-            "packet": ".aikit/reforge.reviews/stage-run-1-1-bd4574f7bcd5.md",
-            "redacted": 0,
-            "coverage": {
-              "reported": 12,
-              "total": 12,
-              "carried": [],
-              "missing": [],
-              "unknown": [],
-              "invalid": []
-            },
-            "findings": [
-              {
-                "code": "review-size-suffix-strips-repeated-b",
-                "category": "review",
-                "severity": "low",
-                "path": "src/main.rs",
-                "line": 164,
-                "message": "trim_end_matches removes every trailing B/b, so malformed sizes like 10BB or 10bbb are silently accepted as a plain byte count instead of being rejected. The option promises at most one optional trailing B.",
-                "evidence": "let trimmed = value.trim_end_matches(['B', 'b']);",
-                "commit": "09a7c193feac04d695bb1c2dfec298a75d9d8180",
-                "hunk": "09a7c193feac:src/main.rs#3",
-                "symbol": "",
-                "introduced": true,
-                "reproducible": false,
-                "fixable": true,
-                "interaction": "",
-                "repaired": false,
-                "source": "review",
-                "patch_old": "    let trimmed = value.trim_end_matches(['B', 'b']);",
-                "patch_new": "    let trimmed = value.strip_suffix(['B', 'b']).unwrap_or(value);"
-              }
-            ],
-            "attestations": []
-          },
-          "skipped": [],
-          "tests": {
-            "command": "cargo test",
-            "code": 0,
-            "passed": true,
-            "output": "running 15 tests\ntest ast::tests::class_ranges_and_case ... ok\ntest matcher::tests::alternation_is_leftmost_first ... ok\ntest ast::tests::negated_shorthand_inside_class ... ok\ntest compile::tests::emits_save_pair_for_groups ... ok\ntest compile::tests::all_operands_are_resolved ... ok\ntest tests::span_offsets_are_bytes ... ok\ntest matcher::tests::captures ... ok\ntest matcher::tests::empty_matches_and_utf8 ... ok\ntest matcher::tests::greedy_and_lazy_quantifiers ... ok\ntest parser::tests::inline_flags_are_scoped ... ok\ntest parser::tests::parses_alternation_and_groups ... ok\ntest parser::tests::rejects_backreferences_and_bad_classes ... ok\ntest tests::counted_repeats_and_flags ... ok\ntest tests::iterator_handles_empty_matches ... ok\ntest matcher::tests::anchors_and_boundaries ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 44 tests\ntest bad_pattern_reports_why_and_fix ... ok\ntest fixed_strings_escape_backslashes ... ok\ntest invalid_color_mode_is_reported ... ok\ntest debug_prints_program ... ok\ntest json_rejects_other_output_modes ... ok\ntest json_output_has_stable_keys ... ok\ntest files_without_match_supports_whole_file ... ok\ntest file_paths_and_files_with_matches ... ok\ntest directory_walk_is_sorted_and_skips_hidden ... ok\ntest max_filesize_reports_invalid_values ... ok\ntest json_captures_and_escaping ... ok\ntest json_reports_file_path_and_inverted_lines ... ok\ntest files_without_match_rejects_other_modes ... ok\ntest flags_count_invert_and_fixed_strings ... ok\ntest max_count_rejects_zero_and_stats ... ok\ntest files_without_match_lists_only_clean_sources ... ok\ntest absolute_anchors_work_in_whole_file_mode ... ok\ntest max_count_applies_to_whole_file_count_and_invert ... ok\ntest pathological_pattern_stays_linear ... ok\ntest only_matching_prints_each_match ... ok\ntest no_filename_rejects_name_reporting_modes ... ok\ntest null_terminates_name_lists_and_rejects_context ... ok\ntest repeated_e_reports_the_offending_pattern ... ok\ntest pattern_file_errors_are_explicit ... ok\ntest max_count_limits_results_per_source ... ok\ntest max_filesize_skips_large_files_in_directory_walks ... ok\ntest only_matching_rejects_conflicting_modes ... ok\ntest color_modes_control_ansi_output ... ok\ntest only_matching_works_with_patterns_and_paths ... ok\ntest null_terminates_output_records ... ok\ntest repeated_e_patterns_are_ored ... ok\ntest whole_file_json_reports_start_and_end_lines ... ok\ntest whole_file_rejects_line_only_modes ... ok\ntest pattern_file_keeps_positional_paths_and_flags ... ok\ntest stats_aggregates_across_files_and_whole_file ... ok\ntest stats_counts_matches_lines_and_sources ... ok\ntest no_filename_suppresses_path_prefixes ... ok\ntest pattern_file_patterns_are_ored ... ok\ntest stdin_search_and_exit_codes ... ok\ntest word_regexp_rejects_line_regexp ... ok\ntest stats_rejects_other_output_modes ... ok\ntest repeated_e_works_with_paths_flags_and_debug ... ok\ntest whole_file_search_spans_lines ... ok\ntest word_regexp_matches_whole_words_only ... ok\n\ntest result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s\n\n\nrunning 10 tests\ntest captures_follow_the_path_priority ... ok\ntest alternation_prefers_its_first_branch ... ok\ntest word_boundaries_use_ascii_word_characters ... ok\ntest cross_line_literal_sequence ... ok\ntest absolute_anchors_ignore_multiline ... ok\ntest greedy_repeats_extend_before_exiting ... ok\ntest lazy_repeats_take_the_shortest_path ... ok\ntest iteration_matches_python_finditer_spans ... ok\ntest counted_repeat_keeps_leftmost_match ... ok\ntest nested_quantifiers_and_groups ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src\\lib.rs - (line 17) ... ok\ntest src\\lib.rs - (line 7) ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s\n\n   Compiling sieve v0.1.0 (.)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.80s\n     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)\n     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)\n     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)\n   Doc-tests sieve",
-            "tail": [
-              "test word_boundaries_use_ascii_word_characters ... ok",
-              "test cross_line_literal_sequence ... ok",
-              "test absolute_anchors_ignore_multiline ... ok",
-              "test greedy_repeats_extend_before_exiting ... ok",
-              "test lazy_repeats_take_the_shortest_path ... ok",
-              "test iteration_matches_python_finditer_spans ... ok",
-              "test counted_repeat_keeps_leftmost_match ... ok",
-              "test nested_quantifiers_and_groups ... ok",
-              "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-              "running 2 tests",
-              "test src\\lib.rs - (line 17) ... ok",
-              "test src\\lib.rs - (line 7) ... ok",
-              "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s",
-              "   Compiling sieve v0.1.0 (.)",
-              "    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.80s",
-              "     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)",
-              "     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)",
-              "     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)",
-              "     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)",
-              "   Doc-tests sieve"
-            ]
-          },
-          "gates": {},
-          "delivery": {
-            "commit": "6c8b62fee4071c92c89d35db147bc9f222c3f5a9",
-            "short": "6c8b62f",
-            "pushed": false,
-            "push_error": null,
-            "empty": false,
-            "timestamp": "2026-11-19T19:22:58"
-          },
-          "timestamp": "2026-11-19T19:15:29",
-          "dirty_targets": []
-        },
         {
           "run": "run-1",
           "stage": 2,
@@ -2861,13 +2735,185 @@
             "timestamp": "2026-11-19T20:09:49"
           },
           "timestamp": "2026-11-19T20:09:49"
+        },
+        {
+          "run": "run-1",
+          "stage": 21,
+          "window": 63,
+          "commits": [
+            "66f1b1eb1818bfe50ff411bb39333592ac06139c",
+            "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
+            "ae4595ed8e8283371f3f34532bf62684ab71b565",
+            "426036541b0d4976828cdc1741b24e70d27afdcb",
+            "b2474bcc10574c6ce316fab35788bc93ef403e4c",
+            "5dfcb8492f759eec528cfac30680242a43965ef7",
+            "1fa0e0db209e83bfbaf97a20762af18c1b49db4e",
+            "1afc1bf825fee5094a7ab1faeaf22217ac84dc7f",
+            "7e83f609916aa450f747416b9309d28dadd6a7a0",
+            "0a1b2c0eca05923b98875dd661dec95b598fb6a8",
+            "53ead531ff0afaac1a41096bd6a3d34f57e995fc",
+            "bc1090b79c4cd0d536b5b180a48b617eb18d2544",
+            "892eaf5ddb90899b55cbf6ab120c744e37d724ae",
+            "8f1986757c34bdd70037d1a4b490ee2c0316a917",
+            "f8cb1550455d2d6b8741e9356176c697827f7ad9",
+            "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
+            "269b6a5c279395a422507ff339d2d4bd8dce4160",
+            "1040750c3821ae029dc74c6de688c3362b2985b5",
+            "0e66f51901b2d4283eb922597bbff4786f839876",
+            "093700fb60152b6635dfe0e772d67e18f01e2214",
+            "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
+            "48142bfe36547a0b45254d507c0423354da7b568",
+            "a16616500f9cd04082127e03e30df57dab0d60a2",
+            "e1795ca600f6f1f5304b8a5a426eb8563733f2d7",
+            "6c8b62fee4071c92c89d35db147bc9f222c3f5a9",
+            "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
+            "09a7c193feac04d695bb1c2dfec298a75d9d8180",
+            "c57cf191cfb4f4d824cfd93075776e2817e65226",
+            "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
+            "65bf84ba80ba87374d23364337f8e2cb968650c3",
+            "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
+            "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
+            "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+            "6a20df4cb59d604b3a492aa78a76d5d706ac3d63",
+            "726851c208b06e3fba6f1bcef841adb0472f3b22",
+            "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf",
+            "745567a4be08b20e4f6aa2d90e6b08a79c6a957d",
+            "f62bf3277f061c0c996eb7154cec295cba002f71",
+            "965914a64d845c584e56c918f2d5575bf5406d79",
+            "84a630f6303f2eb852e9657cedc02a21a9fe2b2e",
+            "0881c3c8682b3c91a51a9ce0a1aa5cecc67ee7aa",
+            "3d2c1c1194b44e8ee576bbe7e5dc74642800a70d",
+            "e414a5ff4006c380d0ac0cf4db4bda3f8043cf17",
+            "4b093921f294243eff04b03c5120ef2baf51ec8a",
+            "fc3c6a3019047256b23343e27af13b28935812f6",
+            "9814097beb7ec58271bc79fd84c4390e7b5256e3",
+            "10282272cff4b4fa14b1b608089c6d2e9f19413f",
+            "29f7e6bfdb09296fe2e1edd8843cc142f4830fd7",
+            "e707974ce4fd94e02fdb922da6e2c0d0558a19c3",
+            "468107e377ba7639a170c6561bf58ccd7f5d8088",
+            "869a35470efa741d6a5645d7794903697adee209",
+            "a9016f9fcc9e435bd1a8a6faee461f8eba06778f",
+            "a3721311160217072a41012e0b54a3272ec75916",
+            "a5c92f3ba71689bdb21ec3fb90aeec0bd4bb887c",
+            "95b405d2f8177f719e1ecc47b82085a82eab9634",
+            "5b7125443b40f6a72c5aa7d5ee7bc7b7592b9859",
+            "17eb26f6a3567f3cf9a037f3b6552fd812d6fa77",
+            "cf4f0ee60ecd40f7c6280b368eb32ae920f003be",
+            "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e",
+            "d54276ee0c12af6be4870adc1dde000ede827b48",
+            "f60fa6506d0ad84acb843f8b05b9abc103d270f7",
+            "7e417f074bed251b3436aeeaabe2fb76d7e075a6",
+            "2f61f45dd7bfaa9ae9e6c803722e793aeb6b81bd"
+          ],
+          "new_commits": [
+            "66f1b1eb1818bfe50ff411bb39333592ac06139c",
+            "7e417f074bed251b3436aeeaabe2fb76d7e075a6",
+            "2f61f45dd7bfaa9ae9e6c803722e793aeb6b81bd"
+          ],
+          "prior_commits": [
+            "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
+            "09a7c193feac04d695bb1c2dfec298a75d9d8180",
+            "c57cf191cfb4f4d824cfd93075776e2817e65226",
+            "e1795ca600f6f1f5304b8a5a426eb8563733f2d7",
+            "6c8b62fee4071c92c89d35db147bc9f222c3f5a9",
+            "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
+            "48142bfe36547a0b45254d507c0423354da7b568",
+            "a16616500f9cd04082127e03e30df57dab0d60a2",
+            "65bf84ba80ba87374d23364337f8e2cb968650c3",
+            "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
+            "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
+            "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
+            "0e66f51901b2d4283eb922597bbff4786f839876",
+            "093700fb60152b6635dfe0e772d67e18f01e2214",
+            "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+            "269b6a5c279395a422507ff339d2d4bd8dce4160",
+            "1040750c3821ae029dc74c6de688c3362b2985b5",
+            "6a20df4cb59d604b3a492aa78a76d5d706ac3d63",
+            "ccc5b7f77c3856223e8e1b5ecaf73e7313fa6d65",
+            "726851c208b06e3fba6f1bcef841adb0472f3b22",
+            "4123c88e21eea15e2e4cddda3a96bfa3d90fd9cf",
+            "8f1986757c34bdd70037d1a4b490ee2c0316a917",
+            "f8cb1550455d2d6b8741e9356176c697827f7ad9",
+            "745567a4be08b20e4f6aa2d90e6b08a79c6a957d",
+            "892eaf5ddb90899b55cbf6ab120c744e37d724ae",
+            "f62bf3277f061c0c996eb7154cec295cba002f71",
+            "965914a64d845c584e56c918f2d5575bf5406d79",
+            "bc1090b79c4cd0d536b5b180a48b617eb18d2544",
+            "84a630f6303f2eb852e9657cedc02a21a9fe2b2e",
+            "0881c3c8682b3c91a51a9ce0a1aa5cecc67ee7aa",
+            "53ead531ff0afaac1a41096bd6a3d34f57e995fc",
+            "3d2c1c1194b44e8ee576bbe7e5dc74642800a70d",
+            "e414a5ff4006c380d0ac0cf4db4bda3f8043cf17",
+            "0a1b2c0eca05923b98875dd661dec95b598fb6a8",
+            "4b093921f294243eff04b03c5120ef2baf51ec8a",
+            "fc3c6a3019047256b23343e27af13b28935812f6",
+            "7e83f609916aa450f747416b9309d28dadd6a7a0",
+            "9814097beb7ec58271bc79fd84c4390e7b5256e3",
+            "10282272cff4b4fa14b1b608089c6d2e9f19413f",
+            "1afc1bf825fee5094a7ab1faeaf22217ac84dc7f",
+            "29f7e6bfdb09296fe2e1edd8843cc142f4830fd7",
+            "e707974ce4fd94e02fdb922da6e2c0d0558a19c3",
+            "1fa0e0db209e83bfbaf97a20762af18c1b49db4e",
+            "468107e377ba7639a170c6561bf58ccd7f5d8088",
+            "869a35470efa741d6a5645d7794903697adee209",
+            "5dfcb8492f759eec528cfac30680242a43965ef7",
+            "a9016f9fcc9e435bd1a8a6faee461f8eba06778f",
+            "a3721311160217072a41012e0b54a3272ec75916",
+            "b2474bcc10574c6ce316fab35788bc93ef403e4c",
+            "a5c92f3ba71689bdb21ec3fb90aeec0bd4bb887c",
+            "95b405d2f8177f719e1ecc47b82085a82eab9634",
+            "426036541b0d4976828cdc1741b24e70d27afdcb",
+            "5b7125443b40f6a72c5aa7d5ee7bc7b7592b9859",
+            "17eb26f6a3567f3cf9a037f3b6552fd812d6fa77",
+            "ae4595ed8e8283371f3f34532bf62684ab71b565",
+            "cf4f0ee60ecd40f7c6280b368eb32ae920f003be",
+            "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e",
+            "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
+            "d54276ee0c12af6be4870adc1dde000ede827b48",
+            "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
+          ],
+          "findings": [],
+          "repairs": [],
+          "counts": {},
+          "reviewed": 1,
+          "review": {
+            "status": "reviewed",
+            "rejected": [],
+            "files": [
+              "README.md"
+            ],
+            "packet": ".aikit/reforge.reviews/stage-run-1-21-66f1b1eb1818.md",
+            "redacted": 0,
+            "coverage": {
+              "reported": 1,
+              "total": 1,
+              "carried": [],
+              "missing": [],
+              "unknown": [],
+              "invalid": []
+            },
+            "findings": [],
+            "attestations": []
+          },
+          "skipped": [],
+          "tests": {},
+          "gates": {},
+          "delivery": {
+            "commit": "",
+            "short": "",
+            "pushed": false,
+            "push_error": null,
+            "empty": true,
+            "timestamp": "2026-11-19T20:11:30"
+          },
+          "timestamp": "2026-11-19T20:11:30"
         }
       ],
-      "total_commits": 64
+      "total_commits": 65
     }
   ],
-  "stage": 20,
-  "window": 60,
+  "stage": 21,
+  "window": 63,
   "audited_commits": [
     "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
     "09a7c193feac04d695bb1c2dfec298a75d9d8180",
@@ -2928,13 +2974,17 @@
     "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e",
     "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
     "d54276ee0c12af6be4870adc1dde000ede827b48",
-    "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
+    "f60fa6506d0ad84acb843f8b05b9abc103d270f7",
+    "66f1b1eb1818bfe50ff411bb39333592ac06139c",
+    "7e417f074bed251b3436aeeaabe2fb76d7e075a6",
+    "2f61f45dd7bfaa9ae9e6c803722e793aeb6b81bd"
   ],
   "last_audit": {
     "run": "run-1",
-    "stage": 20,
-    "window": 60,
+    "stage": 21,
+    "window": 63,
     "commits": [
+      "66f1b1eb1818bfe50ff411bb39333592ac06139c",
       "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
       "ae4595ed8e8283371f3f34532bf62684ab71b565",
       "426036541b0d4976828cdc1741b24e70d27afdcb",
@@ -2994,12 +3044,14 @@
       "cf4f0ee60ecd40f7c6280b368eb32ae920f003be",
       "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e",
       "d54276ee0c12af6be4870adc1dde000ede827b48",
-      "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
+      "f60fa6506d0ad84acb843f8b05b9abc103d270f7",
+      "7e417f074bed251b3436aeeaabe2fb76d7e075a6",
+      "2f61f45dd7bfaa9ae9e6c803722e793aeb6b81bd"
     ],
     "new_commits": [
-      "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
-      "d54276ee0c12af6be4870adc1dde000ede827b48",
-      "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
+      "66f1b1eb1818bfe50ff411bb39333592ac06139c",
+      "7e417f074bed251b3436aeeaabe2fb76d7e075a6",
+      "2f61f45dd7bfaa9ae9e6c803722e793aeb6b81bd"
     ],
     "prior_commits": [
       "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
@@ -3058,24 +3110,26 @@
       "17eb26f6a3567f3cf9a037f3b6552fd812d6fa77",
       "ae4595ed8e8283371f3f34532bf62684ab71b565",
       "cf4f0ee60ecd40f7c6280b368eb32ae920f003be",
-      "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e"
+      "3008b2bc90ff0a1bf2da8cfa1894f26d4052136e",
+      "d1cc358c58199fff84bf40452e3efe5bbe1f5433",
+      "d54276ee0c12af6be4870adc1dde000ede827b48",
+      "f60fa6506d0ad84acb843f8b05b9abc103d270f7"
     ],
     "findings": [],
     "repairs": [],
     "counts": {},
-    "reviewed": 2,
+    "reviewed": 1,
     "review": {
       "status": "reviewed",
       "rejected": [],
       "files": [
-        "README.md",
-        "src/matcher.rs"
+        "README.md"
       ],
-      "packet": ".aikit/reforge.reviews/stage-run-1-20-d1cc358c5819.md",
+      "packet": ".aikit/reforge.reviews/stage-run-1-21-66f1b1eb1818.md",
       "redacted": 0,
       "coverage": {
-        "reported": 8,
-        "total": 8,
+        "reported": 1,
+        "total": 1,
         "carried": [],
         "missing": [],
         "unknown": [],
@@ -3093,9 +3147,9 @@
       "pushed": false,
       "push_error": null,
       "empty": true,
-      "timestamp": "2026-11-19T20:09:49"
+      "timestamp": "2026-11-19T20:11:30"
     },
-    "timestamp": "2026-11-19T20:09:49"
+    "timestamp": "2026-11-19T20:11:30"
   },
   "history": []
 }
