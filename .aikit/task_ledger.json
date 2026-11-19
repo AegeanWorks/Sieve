@@ -22,93 +22,6 @@
   },
   "checkpoints": [
     {
-      "task_id": "sieve-no-filename-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add --no-filename to suppress path prefixes in multi-source text, -o and count output; conflicts with JSON/name-listing modes, 2 new CLI tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795090437.011733,
-      "timestamp_str": "2026-11-19 15:13:57",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "Aggregating results across files required stripping path prefixes with an external tool.",
-        "benefits": "One flag produces clean pipeline-friendly output, composable with --no-line-number, -o and -c.",
-        "risks": "contract: only path prefixes are removed, line numbers stay unless also disabled; dependency: none; concurrency: none; state: name-listing modes must reject the option.",
-        "mitigation": "golden assertions for text/count/-o with and without prefixes and both line-number settings, plus conflict tests; full gates."
-      },
-      "plan_digest": "5d28f258f3409126144cf9b78679d29338b24c3881a8ffefedaf17588d533802",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-no-filename-2026",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[2/2] --no-filename complete; 67 tests green, clippy/fmt clean, prefixes suppressed in text/count/-o and conflicts verified, 5/5 gates passed",
-      "files_affected": [
-        "src/main.rs",
-        "tests/cli.rs",
-        "README.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795090460.305217,
-      "timestamp_str": "2026-11-19 15:14:20",
-      "agent": "opencode:sieve",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
-      "task_id": "sieve-no-filename-2026",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'sieve-no-filename-2026' completed successfully.",
-      "status": "completed",
-      "timestamp": 1795090489.3778417,
-      "timestamp_str": "2026-11-19 15:14:49",
-      "agent": "opencode:sieve",
-      "head": "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "sieve-null-output-2026",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/2] Add -0/--null NUL-terminated records for text, -o, -l, -L, -c, --json and --stats; explicit stdout flush, rejects context flags, 2 new CLI tests, README docs",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795091058.423827,
-      "timestamp_str": "2026-11-19 15:24:18",
-      "agent": "opencode:sieve",
-      "impact_assessment": {
-        "why": "Newline-delimited output cannot represent filenames with newlines and is unsafe to pipe into xargs.",
-        "benefits": "One flag makes every output mode pipeline-safe with no dependencies; deterministic record boundaries.",
-        "risks": "contract: every record must end with exactly one NUL and no newline; dependency: none; concurrency: none; state: process::exit bypasses destructors so stdout needs an explicit flush.",
-        "mitigation": "raw-byte assertions in Python and NUL-split CLI tests across all record-producing modes, conflict test, full gates."
-      },
-      "plan_digest": "37e465c1b0ff146b58c7683e4a85350e132645644f20fe3f6ce5027a5f4d43e0",
-      "workspaces": [
-        {
-          "name": "sieve",
-          "path": "projects/sieve"
-        }
-      ]
-    },
-    {
       "task_id": "sieve-null-output-2026",
       "phase": "phase 4",
       "phase_num": 4,
@@ -343,6 +256,56 @@
       "status": "in_progress",
       "timestamp": 1795105973.6618345,
       "timestamp_str": "2026-11-19 19:32:53",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 4",
+      "phase_num": 3,
+      "description": "Reforge stage 4: window 12, 3 commit(s), 3 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106042.0556438,
+      "timestamp_str": "2026-11-19 19:34:02",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 4",
+      "phase_num": 3,
+      "description": "Reforge stage 4: stage 4 host review reviewed; run active; coverage 9/9",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106187.969351,
+      "timestamp_str": "2026-11-19 19:36:27",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 4",
+      "phase_num": 3,
+      "description": "Reforge stage 4: stage 4 host review reviewed; run active; coverage 9/9",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106305.4617548,
+      "timestamp_str": "2026-11-19 19:38:25",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 4",
+      "phase_num": 3,
+      "description": "Reforge stage 4: window 12, 3 commit(s), 3 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit 093700f verified-but-unpushed (improvement=1)",
+      "files_affected": [
+        "tests/cli.rs"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795106305.4895253,
+      "timestamp_str": "2026-11-19 19:38:25",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
     }
