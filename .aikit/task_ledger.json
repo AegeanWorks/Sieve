@@ -88,30 +88,6 @@
       "task_id": "reforge:run-1",
       "phase": "reforge stage 1",
       "phase_num": 3,
-      "description": "Reforge stage 1: stage 1 host review reviewed; run active; coverage 12/12",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795105273.0922933,
-      "timestamp_str": "2026-11-19 19:21:13",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 1",
-      "phase_num": 3,
-      "description": "Reforge stage 1: stage 1 host review reviewed; run active; coverage 12/12",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795105378.6259995,
-      "timestamp_str": "2026-11-19 19:22:58",
-      "agent": "opencode",
-      "operator_task": "sieve-max-filesize-2026"
-    },
-    {
-      "task_id": "reforge:run-1",
-      "phase": "reforge stage 1",
-      "phase_num": 3,
       "description": "Reforge stage 1: window 3, 3 commit(s), 3 file(s) reviewed (reviewed), 1 finding(s), 1 repaired, commit 6c8b62f verified-but-unpushed (review=1)",
       "files_affected": [
         "src/main.rs"
@@ -293,6 +269,30 @@
       "status": "in_progress",
       "timestamp": 1795106583.970069,
       "timestamp_str": "2026-11-19 19:43:03",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 6",
+      "phase_num": 3,
+      "description": "Reforge stage 6: window 18, 3 commit(s), 1 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty \u2014 nothing to commit",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106617.470693,
+      "timestamp_str": "2026-11-19 19:43:37",
+      "agent": "opencode",
+      "operator_task": "sieve-max-filesize-2026"
+    },
+    {
+      "task_id": "reforge:run-1",
+      "phase": "reforge stage 6",
+      "phase_num": 3,
+      "description": "Reforge stage 6: stage 6 host review reviewed; run active; coverage 1/1",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795106666.3410332,
+      "timestamp_str": "2026-11-19 19:44:26",
       "agent": "opencode",
       "operator_task": "sieve-max-filesize-2026"
     }

@@ -9,8 +9,8 @@
       "start": 3,
       "step": 3,
       "stop": null,
-      "stage": 5,
-      "window": 15,
+      "stage": 6,
+      "window": 18,
       "audited_commits": [
         "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
         "09a7c193feac04d695bb1c2dfec298a75d9d8180",
@@ -26,16 +26,21 @@
         "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
         "0e66f51901b2d4283eb922597bbff4786f839876",
         "093700fb60152b6635dfe0e772d67e18f01e2214",
-        "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+        "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+        "269b6a5c279395a422507ff339d2d4bd8dce4160",
+        "1040750c3821ae029dc74c6de688c3362b2985b5",
+        "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
       ],
       "status": "active",
       "created": "2026-11-19T19:15:19",
-      "updated": "2026-11-19T19:43:03",
+      "updated": "2026-11-19T19:44:26",
       "last_audit": {
         "run": "run-1",
-        "stage": 5,
-        "window": 15,
+        "stage": 6,
+        "window": 18,
         "commits": [
+          "269b6a5c279395a422507ff339d2d4bd8dce4160",
+          "1040750c3821ae029dc74c6de688c3362b2985b5",
           "0e66f51901b2d4283eb922597bbff4786f839876",
           "093700fb60152b6635dfe0e772d67e18f01e2214",
           "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
@@ -50,12 +55,13 @@
           "65bf84ba80ba87374d23364337f8e2cb968650c3",
           "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
           "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
-          "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+          "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+          "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
         ],
         "new_commits": [
-          "0e66f51901b2d4283eb922597bbff4786f839876",
-          "093700fb60152b6635dfe0e772d67e18f01e2214",
-          "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+          "269b6a5c279395a422507ff339d2d4bd8dce4160",
+          "1040750c3821ae029dc74c6de688c3362b2985b5",
+          "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
         ],
         "prior_commits": [
           "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
@@ -69,126 +75,46 @@
           "65bf84ba80ba87374d23364337f8e2cb968650c3",
           "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
           "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
-          "a50da3e22b26acc53a80162f7e8f9b6843d410f5"
+          "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
+          "0e66f51901b2d4283eb922597bbff4786f839876",
+          "093700fb60152b6635dfe0e772d67e18f01e2214",
+          "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
         ],
-        "findings": [
-          {
-            "code": "review-word-regexp-pattern-file-untested",
-            "category": "improvement",
-            "severity": "low",
-            "path": "tests/cli.rs",
-            "line": 570,
-            "message": "The README states -w wraps every -e/-f pattern, but the test suite exercises only -e (plus a literal and a whole-file case). The -f path shares the wrapping loop and has no assertion protecting the documented claim.",
-            "evidence": "assert_eq!(out, \"cat\\ndog\\n\");",
-            "commit": "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
-            "hunk": "fea4ebdeb4a4:tests/cli.rs#1",
-            "symbol": "",
-            "introduced": true,
-            "reproducible": false,
-            "fixable": true,
-            "interaction": "",
-            "repaired": true,
-            "source": "review",
-            "patch_old": "    assert_eq!(out, \"cat\\ndog\\n\");\n\n    let (_, out, _) = run(\n        &[\"-o\", \"--no-line-number\", \"-w\", \"-U\", \"cat\"],",
-            "patch_new": "    assert_eq!(out, \"cat\\ndog\\n\");\n\n    let patterns = TempDir::new(\"word-pattern\");\n    let file = patterns.write(\"patterns.txt\", \"cat\\n\");\n    let (_, out, _) = run(&[\"-o\", \"--no-line-number\", \"-w\", \"-f\", &file], Some(\"cat scatter cat\\n\"));\n    assert_eq!(out, \"cat\\ncat\\n\");\n\n    let (_, out, _) = run(\n        &[\"-o\", \"--no-line-number\", \"-w\", \"-U\", \"cat\"],"
-          }
-        ],
-        "repairs": [
-          {
-            "code": "review-word-regexp-pattern-file-untested",
-            "path": "tests/cli.rs",
-            "line": 570,
-            "summary": "applied review suggestion: The README states -w wraps every -e/-f pattern, but the test suite exercises onl",
-            "test_name": "",
-            "applied": true
-          }
-        ],
-        "counts": {
-          "improvement": 1
-        },
-        "reviewed": 3,
+        "findings": [],
+        "repairs": [],
+        "counts": {},
+        "reviewed": 1,
         "review": {
           "status": "reviewed",
           "rejected": [],
           "files": [
-            "README.md",
-            "src/main.rs",
             "tests/cli.rs"
           ],
-          "packet": ".aikit/reforge.reviews/stage-run-1-5-0e66f51901b2.md",
+          "packet": ".aikit/reforge.reviews/stage-run-1-6-269b6a5c2793.md",
           "redacted": 0,
           "coverage": {
-            "reported": 10,
-            "total": 10,
+            "reported": 1,
+            "total": 1,
             "carried": [],
             "missing": [],
             "unknown": [],
             "invalid": []
           },
-          "findings": [
-            {
-              "code": "review-word-regexp-pattern-file-untested",
-              "category": "improvement",
-              "severity": "low",
-              "path": "tests/cli.rs",
-              "line": 570,
-              "message": "The README states -w wraps every -e/-f pattern, but the test suite exercises only -e (plus a literal and a whole-file case). The -f path shares the wrapping loop and has no assertion protecting the documented claim.",
-              "evidence": "assert_eq!(out, \"cat\\ndog\\n\");",
-              "commit": "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
-              "hunk": "fea4ebdeb4a4:tests/cli.rs#1",
-              "symbol": "",
-              "introduced": true,
-              "reproducible": false,
-              "fixable": true,
-              "interaction": "",
-              "repaired": false,
-              "source": "review",
-              "patch_old": "    assert_eq!(out, \"cat\\ndog\\n\");\n\n    let (_, out, _) = run(\n        &[\"-o\", \"--no-line-number\", \"-w\", \"-U\", \"cat\"],",
-              "patch_new": "    assert_eq!(out, \"cat\\ndog\\n\");\n\n    let patterns = TempDir::new(\"word-pattern\");\n    let file = patterns.write(\"patterns.txt\", \"cat\\n\");\n    let (_, out, _) = run(&[\"-o\", \"--no-line-number\", \"-w\", \"-f\", &file], Some(\"cat scatter cat\\n\"));\n    assert_eq!(out, \"cat\\ncat\\n\");\n\n    let (_, out, _) = run(\n        &[\"-o\", \"--no-line-number\", \"-w\", \"-U\", \"cat\"],"
-            }
-          ],
+          "findings": [],
           "attestations": []
         },
         "skipped": [],
-        "tests": {
-          "command": "cargo test",
-          "code": 0,
-          "passed": true,
-          "output": "running 15 tests\ntest compile::tests::all_operands_are_resolved ... ok\ntest compile::tests::emits_save_pair_for_groups ... ok\ntest matcher::tests::alternation_is_leftmost_first ... ok\ntest ast::tests::class_ranges_and_case ... ok\ntest matcher::tests::anchors_and_boundaries ... ok\ntest ast::tests::negated_shorthand_inside_class ... ok\ntest matcher::tests::captures ... ok\ntest matcher::tests::empty_matches_and_utf8 ... ok\ntest matcher::tests::greedy_and_lazy_quantifiers ... ok\ntest tests::counted_repeats_and_flags ... ok\ntest tests::iterator_handles_empty_matches ... ok\ntest parser::tests::inline_flags_are_scoped ... ok\ntest parser::tests::parses_alternation_and_groups ... ok\ntest parser::tests::rejects_backreferences_and_bad_classes ... ok\ntest tests::span_offsets_are_bytes ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 44 tests\ntest json_rejects_other_output_modes ... ok\ntest fixed_strings_escape_backslashes ... ok\ntest json_output_has_stable_keys ... ok\ntest bad_pattern_reports_why_and_fix ... ok\ntest debug_prints_program ... ok\ntest invalid_color_mode_is_reported ... ok\ntest files_without_match_supports_whole_file ... ok\ntest file_paths_and_files_with_matches ... ok\ntest directory_walk_is_sorted_and_skips_hidden ... ok\ntest json_captures_and_escaping ... ok\ntest max_filesize_reports_invalid_values ... ok\ntest json_reports_file_path_and_inverted_lines ... ok\ntest flags_count_invert_and_fixed_strings ... ok\ntest files_without_match_rejects_other_modes ... ok\ntest max_count_rejects_zero_and_stats ... ok\ntest files_without_match_lists_only_clean_sources ... ok\ntest pathological_pattern_stays_linear ... ok\ntest absolute_anchors_work_in_whole_file_mode ... ok\ntest only_matching_prints_each_match ... ok\ntest max_count_applies_to_whole_file_count_and_invert ... ok\ntest no_filename_rejects_name_reporting_modes ... ok\ntest null_terminates_name_lists_and_rejects_context ... ok\ntest repeated_e_reports_the_offending_pattern ... ok\ntest color_modes_control_ansi_output ... ok\ntest pattern_file_errors_are_explicit ... ok\ntest max_count_limits_results_per_source ... ok\ntest only_matching_rejects_conflicting_modes ... ok\ntest max_filesize_skips_large_files_in_directory_walks ... ok\ntest only_matching_works_with_patterns_and_paths ... ok\ntest repeated_e_patterns_are_ored ... ok\ntest whole_file_json_reports_start_and_end_lines ... ok\ntest whole_file_rejects_line_only_modes ... ok\ntest pattern_file_keeps_positional_paths_and_flags ... ok\ntest stats_aggregates_across_files_and_whole_file ... ok\ntest stats_counts_matches_lines_and_sources ... ok\ntest pattern_file_patterns_are_ored ... ok\ntest stdin_search_and_exit_codes ... ok\ntest no_filename_suppresses_path_prefixes ... ok\ntest word_regexp_rejects_line_regexp ... ok\ntest stats_rejects_other_output_modes ... ok\ntest null_terminates_output_records ... ok\ntest whole_file_search_spans_lines ... ok\ntest repeated_e_works_with_paths_flags_and_debug ... ok\ntest word_regexp_matches_whole_words_only ... ok\n\ntest result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s\n\n\nrunning 10 tests\ntest alternation_prefers_its_first_branch ... ok\ntest absolute_anchors_ignore_multiline ... ok\ntest captures_follow_the_path_priority ... ok\ntest cross_line_literal_sequence ... ok\ntest counted_repeat_keeps_leftmost_match ... ok\ntest lazy_repeats_take_the_shortest_path ... ok\ntest iteration_matches_python_finditer_spans ... ok\ntest greedy_repeats_extend_before_exiting ... ok\ntest word_boundaries_use_ascii_word_characters ... ok\ntest nested_quantifiers_and_groups ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src\\lib.rs - (line 7) ... ok\ntest src\\lib.rs - (line 17) ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s\n\n   Compiling sieve v0.1.0 (.)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.78s\n     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)\n     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)\n     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)\n   Doc-tests sieve",
-          "tail": [
-            "test captures_follow_the_path_priority ... ok",
-            "test cross_line_literal_sequence ... ok",
-            "test counted_repeat_keeps_leftmost_match ... ok",
-            "test lazy_repeats_take_the_shortest_path ... ok",
-            "test iteration_matches_python_finditer_spans ... ok",
-            "test greedy_repeats_extend_before_exiting ... ok",
-            "test word_boundaries_use_ascii_word_characters ... ok",
-            "test nested_quantifiers_and_groups ... ok",
-            "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-            "running 2 tests",
-            "test src\\lib.rs - (line 7) ... ok",
-            "test src\\lib.rs - (line 17) ... ok",
-            "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s",
-            "   Compiling sieve v0.1.0 (.)",
-            "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.78s",
-            "     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)",
-            "     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)",
-            "     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)",
-            "     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)",
-            "   Doc-tests sieve"
-          ]
-        },
+        "tests": {},
         "gates": {},
         "delivery": {
-          "commit": "1040750c3821ae029dc74c6de688c3362b2985b5",
-          "short": "1040750",
+          "commit": "",
+          "short": "",
           "pushed": false,
           "push_error": null,
-          "empty": false,
-          "timestamp": "2026-11-19T19:43:03"
+          "empty": true,
+          "timestamp": "2026-11-19T19:43:37"
         },
-        "timestamp": "2026-11-19T19:39:24",
-        "dirty_targets": []
+        "timestamp": "2026-11-19T19:43:37"
       },
       "history": [
         {
@@ -841,13 +767,95 @@
           },
           "timestamp": "2026-11-19T19:39:24",
           "dirty_targets": []
+        },
+        {
+          "run": "run-1",
+          "stage": 6,
+          "window": 18,
+          "commits": [
+            "269b6a5c279395a422507ff339d2d4bd8dce4160",
+            "1040750c3821ae029dc74c6de688c3362b2985b5",
+            "0e66f51901b2d4283eb922597bbff4786f839876",
+            "093700fb60152b6635dfe0e772d67e18f01e2214",
+            "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
+            "48142bfe36547a0b45254d507c0423354da7b568",
+            "a16616500f9cd04082127e03e30df57dab0d60a2",
+            "e1795ca600f6f1f5304b8a5a426eb8563733f2d7",
+            "6c8b62fee4071c92c89d35db147bc9f222c3f5a9",
+            "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
+            "09a7c193feac04d695bb1c2dfec298a75d9d8180",
+            "c57cf191cfb4f4d824cfd93075776e2817e65226",
+            "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
+            "65bf84ba80ba87374d23364337f8e2cb968650c3",
+            "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
+            "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
+            "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+            "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+          ],
+          "new_commits": [
+            "269b6a5c279395a422507ff339d2d4bd8dce4160",
+            "1040750c3821ae029dc74c6de688c3362b2985b5",
+            "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
+          ],
+          "prior_commits": [
+            "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
+            "09a7c193feac04d695bb1c2dfec298a75d9d8180",
+            "c57cf191cfb4f4d824cfd93075776e2817e65226",
+            "e1795ca600f6f1f5304b8a5a426eb8563733f2d7",
+            "6c8b62fee4071c92c89d35db147bc9f222c3f5a9",
+            "9a6569bae98489e671ed04eb9ef6c4d800f8e526",
+            "48142bfe36547a0b45254d507c0423354da7b568",
+            "a16616500f9cd04082127e03e30df57dab0d60a2",
+            "65bf84ba80ba87374d23364337f8e2cb968650c3",
+            "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
+            "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
+            "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
+            "0e66f51901b2d4283eb922597bbff4786f839876",
+            "093700fb60152b6635dfe0e772d67e18f01e2214",
+            "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+          ],
+          "findings": [],
+          "repairs": [],
+          "counts": {},
+          "reviewed": 1,
+          "review": {
+            "status": "reviewed",
+            "rejected": [],
+            "files": [
+              "tests/cli.rs"
+            ],
+            "packet": ".aikit/reforge.reviews/stage-run-1-6-269b6a5c2793.md",
+            "redacted": 0,
+            "coverage": {
+              "reported": 1,
+              "total": 1,
+              "carried": [],
+              "missing": [],
+              "unknown": [],
+              "invalid": []
+            },
+            "findings": [],
+            "attestations": []
+          },
+          "skipped": [],
+          "tests": {},
+          "gates": {},
+          "delivery": {
+            "commit": "",
+            "short": "",
+            "pushed": false,
+            "push_error": null,
+            "empty": true,
+            "timestamp": "2026-11-19T19:43:37"
+          },
+          "timestamp": "2026-11-19T19:43:37"
         }
       ],
-      "total_commits": 47
+      "total_commits": 49
     }
   ],
-  "stage": 5,
-  "window": 15,
+  "stage": 6,
+  "window": 18,
   "audited_commits": [
     "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
     "09a7c193feac04d695bb1c2dfec298a75d9d8180",
@@ -863,13 +871,18 @@
     "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
     "0e66f51901b2d4283eb922597bbff4786f839876",
     "093700fb60152b6635dfe0e772d67e18f01e2214",
-    "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+    "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+    "269b6a5c279395a422507ff339d2d4bd8dce4160",
+    "1040750c3821ae029dc74c6de688c3362b2985b5",
+    "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
   ],
   "last_audit": {
     "run": "run-1",
-    "stage": 5,
-    "window": 15,
+    "stage": 6,
+    "window": 18,
     "commits": [
+      "269b6a5c279395a422507ff339d2d4bd8dce4160",
+      "1040750c3821ae029dc74c6de688c3362b2985b5",
       "0e66f51901b2d4283eb922597bbff4786f839876",
       "093700fb60152b6635dfe0e772d67e18f01e2214",
       "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
@@ -884,12 +897,13 @@
       "65bf84ba80ba87374d23364337f8e2cb968650c3",
       "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
       "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
-      "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+      "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
+      "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
     ],
     "new_commits": [
-      "0e66f51901b2d4283eb922597bbff4786f839876",
-      "093700fb60152b6635dfe0e772d67e18f01e2214",
-      "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
+      "269b6a5c279395a422507ff339d2d4bd8dce4160",
+      "1040750c3821ae029dc74c6de688c3362b2985b5",
+      "6a20df4cb59d604b3a492aa78a76d5d706ac3d63"
     ],
     "prior_commits": [
       "bd4574f7bcd58d43df6d699b130acbcc9137b7a2",
@@ -903,126 +917,46 @@
       "65bf84ba80ba87374d23364337f8e2cb968650c3",
       "0cf5896c18a48b4a7436d8349012ca0882b43d7c",
       "2afa1a611806ec5cbb77218b2d9069d3b9d99221",
-      "a50da3e22b26acc53a80162f7e8f9b6843d410f5"
+      "a50da3e22b26acc53a80162f7e8f9b6843d410f5",
+      "0e66f51901b2d4283eb922597bbff4786f839876",
+      "093700fb60152b6635dfe0e772d67e18f01e2214",
+      "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c"
     ],
-    "findings": [
-      {
-        "code": "review-word-regexp-pattern-file-untested",
-        "category": "improvement",
-        "severity": "low",
-        "path": "tests/cli.rs",
-        "line": 570,
-        "message": "The README states -w wraps every -e/-f pattern, but the test suite exercises only -e (plus a literal and a whole-file case). The -f path shares the wrapping loop and has no assertion protecting the documented claim.",
-        "evidence": "assert_eq!(out, \"cat\\ndog\\n\");",
-        "commit": "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
-        "hunk": "fea4ebdeb4a4:tests/cli.rs#1",
-        "symbol": "",
-        "introduced": true,
-        "reproducible": false,
-        "fixable": true,
-        "interaction": "",
-        "repaired": true,
-        "source": "review",
-        "patch_old": "    assert_eq!(out, \"cat\\ndog\\n\");\n\n    let (_, out, _) = run(\n        &[\"-o\", \"--no-line-number\", \"-w\", \"-U\", \"cat\"],",
-        "patch_new": "    assert_eq!(out, \"cat\\ndog\\n\");\n\n    let patterns = TempDir::new(\"word-pattern\");\n    let file = patterns.write(\"patterns.txt\", \"cat\\n\");\n    let (_, out, _) = run(&[\"-o\", \"--no-line-number\", \"-w\", \"-f\", &file], Some(\"cat scatter cat\\n\"));\n    assert_eq!(out, \"cat\\ncat\\n\");\n\n    let (_, out, _) = run(\n        &[\"-o\", \"--no-line-number\", \"-w\", \"-U\", \"cat\"],"
-      }
-    ],
-    "repairs": [
-      {
-        "code": "review-word-regexp-pattern-file-untested",
-        "path": "tests/cli.rs",
-        "line": 570,
-        "summary": "applied review suggestion: The README states -w wraps every -e/-f pattern, but the test suite exercises onl",
-        "test_name": "",
-        "applied": true
-      }
-    ],
-    "counts": {
-      "improvement": 1
-    },
-    "reviewed": 3,
+    "findings": [],
+    "repairs": [],
+    "counts": {},
+    "reviewed": 1,
     "review": {
       "status": "reviewed",
       "rejected": [],
       "files": [
-        "README.md",
-        "src/main.rs",
         "tests/cli.rs"
       ],
-      "packet": ".aikit/reforge.reviews/stage-run-1-5-0e66f51901b2.md",
+      "packet": ".aikit/reforge.reviews/stage-run-1-6-269b6a5c2793.md",
       "redacted": 0,
       "coverage": {
-        "reported": 10,
-        "total": 10,
+        "reported": 1,
+        "total": 1,
         "carried": [],
         "missing": [],
         "unknown": [],
         "invalid": []
       },
-      "findings": [
-        {
-          "code": "review-word-regexp-pattern-file-untested",
-          "category": "improvement",
-          "severity": "low",
-          "path": "tests/cli.rs",
-          "line": 570,
-          "message": "The README states -w wraps every -e/-f pattern, but the test suite exercises only -e (plus a literal and a whole-file case). The -f path shares the wrapping loop and has no assertion protecting the documented claim.",
-          "evidence": "assert_eq!(out, \"cat\\ndog\\n\");",
-          "commit": "fea4ebdeb4a407dc67dd9351d8cb8153a4d7ec6c",
-          "hunk": "fea4ebdeb4a4:tests/cli.rs#1",
-          "symbol": "",
-          "introduced": true,
-          "reproducible": false,
-          "fixable": true,
-          "interaction": "",
-          "repaired": false,
-          "source": "review",
-          "patch_old": "    assert_eq!(out, \"cat\\ndog\\n\");\n\n    let (_, out, _) = run(\n        &[\"-o\", \"--no-line-number\", \"-w\", \"-U\", \"cat\"],",
-          "patch_new": "    assert_eq!(out, \"cat\\ndog\\n\");\n\n    let patterns = TempDir::new(\"word-pattern\");\n    let file = patterns.write(\"patterns.txt\", \"cat\\n\");\n    let (_, out, _) = run(&[\"-o\", \"--no-line-number\", \"-w\", \"-f\", &file], Some(\"cat scatter cat\\n\"));\n    assert_eq!(out, \"cat\\ncat\\n\");\n\n    let (_, out, _) = run(\n        &[\"-o\", \"--no-line-number\", \"-w\", \"-U\", \"cat\"],"
-        }
-      ],
+      "findings": [],
       "attestations": []
     },
     "skipped": [],
-    "tests": {
-      "command": "cargo test",
-      "code": 0,
-      "passed": true,
-      "output": "running 15 tests\ntest compile::tests::all_operands_are_resolved ... ok\ntest compile::tests::emits_save_pair_for_groups ... ok\ntest matcher::tests::alternation_is_leftmost_first ... ok\ntest ast::tests::class_ranges_and_case ... ok\ntest matcher::tests::anchors_and_boundaries ... ok\ntest ast::tests::negated_shorthand_inside_class ... ok\ntest matcher::tests::captures ... ok\ntest matcher::tests::empty_matches_and_utf8 ... ok\ntest matcher::tests::greedy_and_lazy_quantifiers ... ok\ntest tests::counted_repeats_and_flags ... ok\ntest tests::iterator_handles_empty_matches ... ok\ntest parser::tests::inline_flags_are_scoped ... ok\ntest parser::tests::parses_alternation_and_groups ... ok\ntest parser::tests::rejects_backreferences_and_bad_classes ... ok\ntest tests::span_offsets_are_bytes ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 44 tests\ntest json_rejects_other_output_modes ... ok\ntest fixed_strings_escape_backslashes ... ok\ntest json_output_has_stable_keys ... ok\ntest bad_pattern_reports_why_and_fix ... ok\ntest debug_prints_program ... ok\ntest invalid_color_mode_is_reported ... ok\ntest files_without_match_supports_whole_file ... ok\ntest file_paths_and_files_with_matches ... ok\ntest directory_walk_is_sorted_and_skips_hidden ... ok\ntest json_captures_and_escaping ... ok\ntest max_filesize_reports_invalid_values ... ok\ntest json_reports_file_path_and_inverted_lines ... ok\ntest flags_count_invert_and_fixed_strings ... ok\ntest files_without_match_rejects_other_modes ... ok\ntest max_count_rejects_zero_and_stats ... ok\ntest files_without_match_lists_only_clean_sources ... ok\ntest pathological_pattern_stays_linear ... ok\ntest absolute_anchors_work_in_whole_file_mode ... ok\ntest only_matching_prints_each_match ... ok\ntest max_count_applies_to_whole_file_count_and_invert ... ok\ntest no_filename_rejects_name_reporting_modes ... ok\ntest null_terminates_name_lists_and_rejects_context ... ok\ntest repeated_e_reports_the_offending_pattern ... ok\ntest color_modes_control_ansi_output ... ok\ntest pattern_file_errors_are_explicit ... ok\ntest max_count_limits_results_per_source ... ok\ntest only_matching_rejects_conflicting_modes ... ok\ntest max_filesize_skips_large_files_in_directory_walks ... ok\ntest only_matching_works_with_patterns_and_paths ... ok\ntest repeated_e_patterns_are_ored ... ok\ntest whole_file_json_reports_start_and_end_lines ... ok\ntest whole_file_rejects_line_only_modes ... ok\ntest pattern_file_keeps_positional_paths_and_flags ... ok\ntest stats_aggregates_across_files_and_whole_file ... ok\ntest stats_counts_matches_lines_and_sources ... ok\ntest pattern_file_patterns_are_ored ... ok\ntest stdin_search_and_exit_codes ... ok\ntest no_filename_suppresses_path_prefixes ... ok\ntest word_regexp_rejects_line_regexp ... ok\ntest stats_rejects_other_output_modes ... ok\ntest null_terminates_output_records ... ok\ntest whole_file_search_spans_lines ... ok\ntest repeated_e_works_with_paths_flags_and_debug ... ok\ntest word_regexp_matches_whole_words_only ... ok\n\ntest result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s\n\n\nrunning 10 tests\ntest alternation_prefers_its_first_branch ... ok\ntest absolute_anchors_ignore_multiline ... ok\ntest captures_follow_the_path_priority ... ok\ntest cross_line_literal_sequence ... ok\ntest counted_repeat_keeps_leftmost_match ... ok\ntest lazy_repeats_take_the_shortest_path ... ok\ntest iteration_matches_python_finditer_spans ... ok\ntest greedy_repeats_extend_before_exiting ... ok\ntest word_boundaries_use_ascii_word_characters ... ok\ntest nested_quantifiers_and_groups ... ok\n\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest src\\lib.rs - (line 7) ... ok\ntest src\\lib.rs - (line 17) ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s\n\n   Compiling sieve v0.1.0 (.)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.78s\n     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)\n     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)\n     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)\n   Doc-tests sieve",
-      "tail": [
-        "test captures_follow_the_path_priority ... ok",
-        "test cross_line_literal_sequence ... ok",
-        "test counted_repeat_keeps_leftmost_match ... ok",
-        "test lazy_repeats_take_the_shortest_path ... ok",
-        "test iteration_matches_python_finditer_spans ... ok",
-        "test greedy_repeats_extend_before_exiting ... ok",
-        "test word_boundaries_use_ascii_word_characters ... ok",
-        "test nested_quantifiers_and_groups ... ok",
-        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-        "running 2 tests",
-        "test src\\lib.rs - (line 7) ... ok",
-        "test src\\lib.rs - (line 17) ... ok",
-        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s",
-        "   Compiling sieve v0.1.0 (.)",
-        "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.78s",
-        "     Running unittests src\\lib.rs (target\\debug\\build\\sieve/82a56b6eaf36912d\\out\\sieve-82a56b6eaf36912d.exe)",
-        "     Running unittests src\\main.rs (target\\debug\\build\\sieve/e3d41d7869574573\\out\\sieve-e3d41d7869574573.exe)",
-        "     Running tests\\cli.rs (target\\debug\\build\\sieve/4e90b832d4a1f62b\\out\\cli-4e90b832d4a1f62b.exe)",
-        "     Running tests\\regressions.rs (target\\debug\\build\\sieve/87d14eb00e7d1271\\out\\regressions-87d14eb00e7d1271.exe)",
-        "   Doc-tests sieve"
-      ]
-    },
+    "tests": {},
     "gates": {},
     "delivery": {
-      "commit": "1040750c3821ae029dc74c6de688c3362b2985b5",
-      "short": "1040750",
+      "commit": "",
+      "short": "",
       "pushed": false,
       "push_error": null,
-      "empty": false,
-      "timestamp": "2026-11-19T19:43:03"
+      "empty": true,
+      "timestamp": "2026-11-19T19:43:37"
     },
-    "timestamp": "2026-11-19T19:39:24",
-    "dirty_targets": []
+    "timestamp": "2026-11-19T19:43:37"
   },
   "history": []
 }
