@@ -612,6 +612,9 @@ fn no_filename_suppresses_path_prefixes() {
     );
     assert_eq!(out, "error one\nerror two\n");
 
+    let (_, out, _) = run(&["-U", "--no-filename", "error", &first, &second], None);
+    assert_eq!(out, "1:error\n1:error\n");
+
     let (_, out, _) = run(&["-c", "--no-filename", "error", &first, &second], None);
     assert_eq!(out, "1\n1\n");
 
