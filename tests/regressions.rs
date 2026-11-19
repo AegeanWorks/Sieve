@@ -95,6 +95,15 @@ fn iteration_matches_python_finditer_spans() {
 }
 
 #[test]
+fn cross_line_literal_sequence() {
+    let text = "a\nb\n";
+    let re = Regex::new(r"a\nb").unwrap();
+    let m = re.find(text);
+    assert_eq!(m.map(|m| m.as_str(text).to_string()), Some("a\nb".into()));
+    assert_eq!(re.find_iter(text).count(), 1);
+}
+
+#[test]
 fn captures_follow_the_path_priority() {
     let text = "xxaaabb";
     let m = Regex::new("(a+)(b+)").unwrap().find(text).unwrap();

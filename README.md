@@ -78,6 +78,7 @@ entries and binary files.
 | `-i, --ignore-case` | case-insensitive matching |
 | `-m, --multiline` | `^` / `$` also match at line boundaries |
 | `-s, --dotall` | `.` also matches newline |
+| `-U, --multiline-search` | search each source as one buffer, so matches can span lines |
 | `-n, --line-number` | show line numbers (default); `--no-line-number` hides them |
 | `-v, --invert-match` | show non-matching lines |
 | `-c, --count` | count matching lines per source |
@@ -108,6 +109,22 @@ stream can be piped into `jq` or any other local tool without special cases:
 group did not participate). With `-v`, the match fields are `null`. `--json`
 cannot be combined with `-c`, `-l`, `-q`, `--color` or context flags.
 
+### Searching across lines
+
+By default Sieve searches one line at a time. `-U` (`--multiline-search`)
+searches each source as a single buffer, so `\n`, `-s` and patterns spanning
+lines work:
+
+```bash
+sieve -U 'BEGIN\n.*\nEND' config.txt
+sieve -U -s 'fn .*?\{' src/
+```
+
+`-U` text output prefixes the starting line number; `-U --json` adds `column`
+(byte column within the line) and `end_line` to the stable key set, and `text`
+holds the whole matched span rather than a single source line. `-U` cannot be
+combined with `-v`, `-x`, `-c`, `-l`, `-q`, `--color` or context flags.
+
 ### Examples
 
 ```bash
@@ -117,6 +134,7 @@ sieve -c '^\s*fn ' src/*.rs                   # per-file counts
 sieve -C 2 'panic' output.txt                 # two lines of context
 git status --short | sieve -F '?? '           # fixed-string search on a pipe
 sieve --json '(\w+)@(\w+\.\w+)' contacts.txt | jq -r '.groups[0]'
+sieve -U 'error:.*\n\s+at ' crash.log                 # match across two lines
 echo 'mail ada@example.com' | sieve '(\w+)@(\w+\.\w+)'  # captures via the library
 ```
 

@@ -176,6 +176,38 @@ fn fixed_strings_escape_backslashes() {
 }
 
 #[test]
+fn whole_file_search_spans_lines() {
+    let (code, out, _) = run(&["-U", r"a\nb"], Some("x\na\nb\ny\n"));
+    assert_eq!(code, 0);
+    assert_eq!(out, "2:a\nb\n");
+
+    // The default line-by-line mode cannot match across a newline.
+    let (code, out, _) = run(&[r"a\nb"], Some("x\na\nb\ny\n"));
+    assert_eq!(code, 1);
+    assert!(out.is_empty());
+
+    let (_, out, _) = run(&["-U", "--no-line-number", "-s", r"a.*b"], Some("a1\n2b\n"));
+    assert_eq!(out, "a1\n2b\n");
+}
+
+#[test]
+fn whole_file_json_reports_start_and_end_lines() {
+    let (_, out, _) = run(&["-U", "--json", "-s", r"a.*b"], Some("a1\n2b\n"));
+    assert_eq!(
+        out.trim_end(),
+        r#"{"path":null,"line":1,"column":1,"end_line":2,"text":"a1\n2b","match":"a1\n2b","start":0,"end":5,"groups":["a1\n2b"]}"#
+    );
+}
+
+#[test]
+fn whole_file_rejects_line_only_modes() {
+    let (code, _, err) = run(&["-U", "-v", "x"], Some("x\n"));
+    assert_eq!(code, 2);
+    assert!(err.contains("Why:"));
+    assert!(err.contains("Fix:"));
+}
+
+#[test]
 fn debug_prints_program() {
     let (code, out, _) = run(&["--debug", "a+"], None);
     assert_eq!(code, 0);

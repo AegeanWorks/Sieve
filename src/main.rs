@@ -24,6 +24,7 @@ OPTIONS:
     -i, --ignore-case          case-insensitive matching
     -m, --multiline            ^ and $ also match at line boundaries
     -s, --dotall               . also matches newline
+    -U, --multiline-search     search each file as one buffer (cross-line matches)
     -n, --line-number          show line numbers (default)
         --no-line-number       hide line numbers
     -v, --invert-match         show lines that do not match
@@ -70,6 +71,7 @@ struct Options {
     line_regexp: bool,
     color: bool,
     json: bool,
+    whole_file: bool,
     debug: bool,
     before: usize,
     after: usize,
@@ -126,6 +128,7 @@ fn parse_args() -> Options {
             "-i" | "--ignore-case" => opts.ignore_case = true,
             "-m" | "--multiline" => opts.multi_line = true,
             "-s" | "--dotall" => opts.dot_all = true,
+            "-U" | "--multiline-search" => opts.whole_file = true,
             "-n" | "--line-number" => opts.line_number = true,
             "--no-line-number" => opts.line_number = false,
             "-v" | "--invert-match" => opts.invert = true,
@@ -196,6 +199,8 @@ fn escape_literal(text: &str) -> String {
 
 struct Source {
     name: String,
+    /// The unmodified source text, used for whole-file searches.
+    text: String,
     lines: Vec<String>,
     stdin: bool,
 }
@@ -217,9 +222,11 @@ fn read_source(path: &Path) -> Option<Source> {
         return None; // binary
     }
     let text = String::from_utf8_lossy(&bytes);
+    let lines = split_lines(&text);
     Some(Source {
         name: path.to_string_lossy().into_owned(),
-        lines: split_lines(&text),
+        text: text.into_owned(),
+        lines,
         stdin: false,
     })
 }
@@ -265,9 +272,11 @@ fn collect_sources(paths: &[String]) -> Vec<Source> {
             );
         }
         let text = String::from_utf8_lossy(&bytes);
+        let lines = split_lines(&text);
         return vec![Source {
             name: "(standard input)".to_string(),
-            lines: split_lines(&text),
+            text: text.into_owned(),
+            lines,
             stdin: true,
         }];
     }
@@ -328,6 +337,63 @@ fn render_line(line: &str, matched: Option<&Match>, opts: &Options) -> String {
             out
         }
         None => line.to_string(),
+    }
+}
+
+/// Convert a byte offset into a 1-based line and byte column.
+fn line_col(text: &str, byte_offset: usize) -> (usize, usize) {
+    let before = &text[..byte_offset.min(text.len())];
+    let line = before.bytes().filter(|&byte| byte == b'\n').count() + 1;
+    let column = before
+        .rfind('\n')
+        .map_or(before.len(), |index| before.len() - index - 1)
+        + 1;
+    (line, column)
+}
+
+fn print_whole_text(source: &Source, matches: &[Match], show_path: bool, line_number: bool) {
+    for m in matches {
+        let (line, _) = line_col(&source.text, m.start);
+        let mut prefix = String::new();
+        if show_path {
+            prefix.push_str(&source.name);
+            prefix.push(':');
+        }
+        if line_number {
+            prefix.push_str(&line.to_string());
+            prefix.push(':');
+        }
+        println!("{prefix}{}", &source.text[m.start..m.end]);
+    }
+}
+
+fn print_whole_json(source: &Source, matches: &[Match]) {
+    let path = if source.stdin {
+        "null".to_string()
+    } else {
+        format!("\"{}\"", json_escape(&source.name))
+    };
+    for m in matches {
+        let (line, column) = line_col(&source.text, m.start);
+        let (end_line, _) = line_col(&source.text, m.end);
+        let matched = json_escape(&source.text[m.start..m.end]);
+        let groups: Vec<String> = m
+            .groups
+            .iter()
+            .map(|group| match group {
+                Some((start, end)) => {
+                    format!("\"{}\"", json_escape(&source.text[*start..*end]))
+                }
+                None => "null".to_string(),
+            })
+            .collect();
+        println!(
+            "{{\"path\":{path},\"line\":{line},\"column\":{column},\"end_line\":{end_line},\
+             \"text\":\"{matched}\",\"match\":\"{matched}\",\"start\":{},\"end\":{},\"groups\":[{}]}}",
+            m.start,
+            m.end,
+            groups.join(",")
+        );
     }
 }
 
@@ -434,6 +500,22 @@ fn print_json(source: &Source, matches: &[Option<Match>], invert: bool) {
 
 fn main() {
     let opts = parse_args();
+    if opts.whole_file
+        && (opts.invert
+            || opts.line_regexp
+            || opts.color
+            || opts.count
+            || opts.files_only
+            || opts.quiet
+            || opts.before > 0
+            || opts.after > 0)
+    {
+        fail(
+            "--multiline-search cannot be combined with line-only or single-line output modes",
+            "whole-file matches can span lines, so those modes have no unambiguous meaning",
+            "use -U with a pattern, optional flags (-i, -m, -s, -F, --json) and paths",
+        );
+    }
     if opts.json
         && (opts.count
             || opts.files_only
@@ -490,6 +572,19 @@ fn main() {
     let mut any_match = false;
 
     for source in &sources {
+        if opts.whole_file {
+            let matches: Vec<Match> = regex.find_iter(&source.text).collect();
+            if !matches.is_empty() {
+                any_match = true;
+            }
+            if opts.json {
+                print_whole_json(source, &matches);
+            } else {
+                print_whole_text(source, &matches, show_path, opts.line_number);
+            }
+            continue;
+        }
+
         let hits: Vec<Option<Match>> = source.lines.iter().map(|line| regex.find(line)).collect();
         let matched_lines = hits
             .iter()
